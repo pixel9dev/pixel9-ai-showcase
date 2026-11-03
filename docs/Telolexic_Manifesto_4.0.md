@@ -82,7 +82,7 @@ Telolexic inverse deduction applies across:
 
 ## III. ARCHITECTURAL PARADIGM SHIFT: COMPETITIVE MATRIX
 
-| Dimension | Legacy Copilots | Cursor 2.0 / Copilot | Google Antigravity | Devin / Claude Code | **Pixel AI (TAP-4.0)** |
+| Dimension | Gen-1 Autocomplete | Gen-2 Forward Agent IDE | Gen-2 Multi-Panel IDE | Gen-3 Cloud Sandbox | **Pixel AI (TAP-4.0)** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Verification Direction** | None (Unchecked) | Forward Heuristic | Multi-Turn Chat | Forward Test Replay | **Inverse-Recursive ($\mathbf{s_n \to s_0}$)** |
 | **Dependency Engine** | Local Text Window | File Search | Context Retrieval | File Tree Query | **Cross-File Code Property Graph** |
@@ -137,9 +137,9 @@ The **European Union Artificial Intelligence Act (EU AI Act, Regulation 2024/168
 
 We invite platform architects, semiconductor manufacturers, foundation model developers, and software engineering teams to adopt the Telolexic Audit Protocol:
 
-- **Cloud Platform Providers (Google Cloud, Microsoft Azure, AWS)**: Integrate TAP-4.0 as a standardized API gateway for verifiable cloud AI synthesis.
-- **Hardware & Device OEMs (Google Pixel, Apple, Samsung)**: Deploy LiteRT on-device Telolexic verifiers for real-time camera continuity and local code generation.
-- **Enterprise Engineering Teams**: Replace fragile trial-and-error copilots with deterministic, self-healing software factories.
+- **Hyperscale Cloud Providers**: Integrate TAP-4.0 as a standardized API gateway for verifiable cloud AI synthesis.
+- **Hardware & Device OEMs**: Deploy on-device Telolexic verifiers for real-time camera continuity and local code generation.
+- **Enterprise Engineering Teams**: Replace fragile trial-and-error coding assistants with deterministic, self-healing software factories.
 
 ---
 

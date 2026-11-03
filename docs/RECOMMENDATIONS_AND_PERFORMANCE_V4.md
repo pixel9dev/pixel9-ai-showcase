@@ -64,7 +64,12 @@ This document provides an engineering blueprint detailing the performance optimi
 - Upgraded `SelfHealingService` with step-level process reward evaluation (`evaluateProcessStepReward`) combining causal cone coherence, static type safety, and code minimality, paired with cryptographic workspace Merkle root attestation (`verifyTapAttestationReceipt`).
 
 ### 5. Headless Visual Grounding (The Aquarium Browser)
-- Connected the embedded Chromium browser via Chrome DevTools Protocol (CDP) to reconcile Figma design tokens with live DOM state and audit WCAG 2.2 accessibility trees.
+- Connected the embedded Chromium browser via Chrome DevTools Protocol (CDP) to reconcile Visual Design Tokens with live DOM state and audit WCAG 2.2 accessibility trees.
+
+### 6. Hierarchical Sub-Goal DAG Planner, Adaptive Compute-Optimal Test-Time Scaling & Formal Contract Verifier (October 2026)
+- Added `executeDagWorkflow` in `MultiAgentOrchestrator` for Kahn's topological wave sorting across isolated Git worktrees with cycle detection (`PhysicsViolation`).
+- Added `computeOptimalBudget` in `SelfHealingService` to dynamically allocate MC-CTS branch factor ($K \in [1, 5]$) and repair iterations based on task entropy.
+- Added `verifyFormalContracts` in `SelfHealingService` to statically verify loop termination invariants, block dynamic code evaluation (`eval`/`new Function`), and check non-zero denominator preconditions.
 
 ---
 

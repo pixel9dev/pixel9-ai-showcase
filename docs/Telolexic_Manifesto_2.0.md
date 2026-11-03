@@ -51,7 +51,7 @@ For each state \(s_t\), TAP verifies that required precursors exist in \(s_{t-1}
 Agent A creates. Agent B audits. The auditor is not required to be larger—only **orthogonal in direction**. This is the architectural basis of the **Telolexic Pre-verified Transformer (TPT)** and the **Supervisor Agent** pattern.
 
 ### 4. Model Agnosticism
-TAP is not a foundation model. It is a **protocol**. It governs outputs from Gemini, GPT, Llama, Sora, Veo, Stable Diffusion, or on-device models equally.
+TAP is not a foundation model. It is a **protocol**. It governs outputs from cloud foundation models, video synthesis models, diffusion models, or air-gapped on-device SLMs equally.
 
 ### 5. Explainable Rejection
 Every failure mode maps to a human-readable verdict:
@@ -78,7 +78,7 @@ This loop is universal. It applies to sentences, frames, ciphertext layers, and 
 ### Text TAP — Hallucination Governance
 - **Implementation:** `TAP-Agent/telolexia_agent.py`
 - **Mechanism:** Terminal-claim verification against prompt and prior context
-- **2026 stack:** Dual-model architecture (generator + HalluGuard / NLI verifier)
+- **2026 stack:** Dual-model architecture (generator + NLI verifier)
 
 ### Visual TAP — Optical & Scene Consistency
 - **Mechanism:** Inverse-optical grounding, shadow vector convergence, region-level audits
@@ -87,14 +87,14 @@ This loop is universal. It applies to sentences, frames, ciphertext layers, and 
 ### Viloma-Video — Temporal Continuity
 - **Implementation:** `kotlinMobile` — live CameraX + object detection + `TelolexicAuditor`
 - **Mechanism:** Frame \(T\) as terminal truth; audit \(T-1\) for object permanence
-- **2026 stack:** YOLO11n detection + ByteTrack identity + embedding re-ID
+- **2026 stack:** Edge object detection + multi-object identity tracking + embedding re-ID
 
 ### Viloma Cryptography — Terminal-Dependent Integrity
 - **Implementation:** `TAP-Agent/telolexic.py`
 - **Mechanism:** Nested encryption with inverse decryption verification and bias analysis
 
 ### Agentic TAP — Supervisor for Autonomous Systems
-- **Role:** Post-generation audit layer for coding agents, workflow bots, and enterprise copilots
+- **Role:** Post-generation audit layer for coding agents, workflow bots, and enterprise assistants
 - **Benefit:** High-trust output without retraining the generator
 
 ---
@@ -102,9 +102,9 @@ This loop is universal. It applies to sentences, frames, ciphertext layers, and 
 ## Why Now (2026)
 
 1. **Regulation is arriving.** EU AI Act, enterprise AI governance, and media authenticity requirements demand **auditable** systems—not just performant ones.  
-2. **On-device AI is mature.** Pixel-class hardware, LiteRT, MediaPipe Tasks, and Gemini Nano enable **real-time TAP** at the edge.  
+2. **On-device AI is mature.** Dedicated neural accelerators and edge runtimes enable **real-time TAP** at the edge.  
 3. **Video generation is mainstream.** Continuity errors are now a production cost, not a research curiosity.  
-4. **Hallucination mitigation is shifting.** The field is moving from single-model RLHF to **external verifiers** (HalluGuard, MiniCheck, NLI pipelines)—validating TAP's dual-agent thesis.
+4. **Hallucination mitigation is shifting.** The field is moving from single-model RLHF to **external verifiers**—validating TAP's dual-agent thesis.
 
 ---
 
@@ -112,8 +112,8 @@ This loop is universal. It applies to sentences, frames, ciphertext layers, and 
 
 | Component | Status | Description |
 |-----------|--------|-------------|
-| TAP Text Supervisor | ✅ Working | Ollama-integrated chat with inverse audit |
-| TAP Visual Demo | ✅ Android | Live camera object continuity auditing |
+| TAP Text Supervisor | ✅ Working | Local sovereign chat with inverse audit |
+| TAP Visual Demo | ✅ Mobile | Live camera object continuity auditing |
 | TelolexicAuditor | ✅ Core logic | Anchor + inverse audit verdict engine |
 | Crypto TAP Module | ✅ Demonstrated | AES-CBC inverse verification |
 | Whitepaper & Reports | ✅ Documented | Peer-review-ready research trail |
@@ -137,15 +137,15 @@ Telolexia does not replace generative AI. It **makes generative AI accountable**
 
 We invite collaboration with:
 
-- **Cloud & AI platforms** (Google, Microsoft, Amazon, Anthropic, Meta) — TAP as a safety API layer  
-- **Device OEMs** (Google Pixel, Samsung, Apple) — on-device Viloma-Video for camera and creator tools  
-- **Media & entertainment** (Netflix, Disney, Adobe, Runway) — continuity auditing for AI-assisted production  
-- **Enterprise & regulated industries** — hallucination governance for finance, legal, and healthcare copilots  
+- **Cloud & AI platforms** — TAP as a safety API layer  
+- **Device OEMs** — on-device Viloma-Video for camera and creator tools  
+- **Media & entertainment** — continuity auditing for AI-assisted production  
+- **Enterprise & regulated industries** — hallucination governance for finance, legal, and healthcare systems  
 - **Security & infrastructure** — Viloma-Hash research and terminal-dependent cryptography
 
 **Contact:** Udimudi Naga Raju  
-**Repository:** [github.com/Pixel9AI/TAP](https://github.com/Pixel9AI/TAP)  
-**License:** Apache 2.0 (reference implementation)
+**Repository:** [github.com/pixel9dev/pixel9-ai](https://github.com/pixel9dev/pixel9-ai)  
+**License:** MIT / Apache 2.0 (reference implementation)
 
 ---
 
@@ -159,5 +159,5 @@ The Telolexic Method is not a feature. It is a **new direction for validation**�
 
 ---
 
-**© 2026 Udimudi Naga Raju. All rights reserved.**  
+**© 2026 Udimudi Naga Raju (Pixel9 Studios). All rights reserved.**  
 *Telolexia™, TAP™, Vilomapatha™, and TPT™ are proposed trademarks of the Telolexic Method.*

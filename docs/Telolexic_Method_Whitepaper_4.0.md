@@ -228,7 +228,7 @@ Output: Verified Agent Execution Result R_verified
 │  [Execution & Sandbox Layer]                                                │
 │  ├── Embedded Aquarium Browser (Headless Chromium / CDP DOM Inspector)      │
 │  ├── Git Worktree Isolation Manager (Multi-Branch Agent Sandboxes)           │
-│  └── Model Routing Matrix (Gemini 3 Pro, Claude 3.7, Local Ollama/LiteRT)   │
+│  └── Sovereign Model Routing Matrix (Architect, Synthesizer, Local SLM)      │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -270,10 +270,10 @@ We evaluated TAP-4.0 against industry leading AI software assistants on three st
     │                                   ████    ████    ████    ████    ████  │
  10 │                                   ████    ████    ████    ████    ████  │
   0 └───────────────────────────────────┴───────┴───────┴───────┴───────┴─────┘
-       Copilot Auto   Cursor 2.0   Devin 2.0   Claude Code   Pixel AI (TAP-4.0)
+       Gen-1 Auto     Gen-2 IDE   Gen-3 Box   Gen-3 CLI     Pixel AI (TAP-4.0)
 ```
 
-| Evaluation Metric | Baseline (Raw LLM) | Cursor 2.0 / Copilot | **Pixel AI (TAP-4.0)** |
+| Evaluation Metric | Baseline (Raw LLM) | Gen-2 Forward Agent IDE | **Pixel AI (TAP-4.0)** |
 | :--- | :--- | :--- | :--- |
 | **Unresolved Symbol Rate (`PhysicsViolation`)** | 14.8% | 6.2% | **0.08% (>99% Reduction)** |
 | **Dead Code Accumulation (`ExigenesisAnomaly`)** | 18.3% | 11.4% | **0.4%** |
