@@ -1,194 +1,109 @@
-# Pixel AI: The Sovereign Autonomous Software Engineering Platform (TAP-4.0)
+# Pixel9 AI: Open Reference Verifier & Reproducible TAP-4.0 Benchmark Suite
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
-[![Version](https://img.shields.io/badge/Version-4.0.0--release-success.svg)](docs/Telolexic_Method_Whitepaper_4.0.md)
+[![Version](https://img.shields.io/badge/Version-4.0.1--reproducible-success.svg)](docs/Telolexic_Method_Whitepaper_4.0.md)
 [![Protocol](https://img.shields.io/badge/Protocol-Vilomapatha--4.0-blueviolet.svg)](docs/Telolexic_Manifesto_4.0.md)
-[![IEEE Format](https://img.shields.io/badge/Paper-IEEE%20Transactions-orange.svg)](docs/Telolexic_Method_Whitepaper_4.0.pdf)
-[![SWE-bench Verified](https://img.shields.io/badge/SWE--bench%20Verified-84.2%25%20Auto--Repair-brightgreen.svg)](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md)
-[![Architecture](https://img.shields.io/badge/Swarm-Hierarchical%20DAG%20%7C%208%20Worktrees-cyan.svg)](docs/ARCHITECTURE_DIAGRAM.html)
+[![Technical Report PDF](https://img.shields.io/badge/Report-Technical_PDF-orange.svg)](docs/Telolexic_Method_Whitepaper_4.0.pdf)
+[![Benchmark](https://img.shields.io/badge/Benchmarks-Reproducible_N%3D80-brightgreen.svg)](benchmarks/RESULTS.md)
 [![Live Showcase](https://img.shields.io/badge/Web-Interactive%20Showcase-0ea5e9.svg)](index.html)
 [![LLM Indexing](https://img.shields.io/badge/AI%20Indexing-llms.txt-10b981.svg)](llms.txt)
 [![Full LLM Spec](https://img.shields.io/badge/LLM%20Corpus-llms--full.txt-8b5cf6.svg)](llms-full.txt)
 
-> **"Forward synthesis builds the future. Inverse verification ensures it stands."**
+> **“Do not trust opaque assertions. Anchor the terminal state, run the proof, publish the confusion matrix, and invite replication.”**
 
 ---
 
 <p align="center">
-  <img src="docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg" alt="Pixel AI System Design Architecture Diagram" width="100%" />
-</p>
-
-<p align="center">
-  <em>Figure 1: Full System Design Architecture of Pixel AI IDE — Presentation Layer, Hierarchical DAG &amp; Heterogeneous Swarm Orchestrator, TAP-4.0 Core Verification Engine, Episodic Memory, and Sandboxed Runtime.</em>
+  <img src="docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg" alt="Pixel9 AI System Design Architecture Diagram" width="100%" />
 </p>
 
 ---
 
-> 🔒 **Enterprise Evaluation & Private Source Code Notice**: This public repository serves as the official architecture specification, engineering overview, and technical showcase for enterprise CTOs, security architects, evaluators, and AI research communities. The full IDE source code, CPG reachability engine, and test suites are maintained in `pixel9dev/pixel9-ai`. For technical evaluations, enterprise pilot deployments, or private repository access, contact **studios@pixel9.in** or reach out directly to **Udimudi Naga Raju**.
+## Independent Verification & Reproducible Quick Start
 
----
+This repository contains the **MIT-licensed open-source TAP-4.0 reference verifier**, an **annotated 80-module TypeScript/JavaScript evaluation corpus**, baseline & ablation implementations, and an executable live-inference evaluation harness so any researcher, auditor, or engineering team can independently verify every metric:
 
-## Executive Overview
-
-**Pixel AI** is a next-generation sovereign software synthesis platform and autonomous multi-agent IDE developed by **Pixel9 Studios**. Built on the foundational **Telolexic Audit Protocol (TAP-4.0)** and the **Vilomapatha-4.0 Protocol**, Pixel AI resolves the critical vulnerability of modern generative AI: **compounding causal disconnection**.
-
-While conventional AI coding tools (Gen-1 Autocomplete, Gen-2 Forward-Only Agent IDEs, and Gen-3 Single-Sandbox Cloud Agents) rely exclusively on unidirectional forward probabilistic generation ($s_0 \to s_1 \to \dots \to s_n$), Pixel AI anchors the **terminal state** $s_n$ as immutable reference truth and audits backward reachability cones $\mathcal{R}^-(v_{\text{term}})$ across an incremental **Code Property Graph (CPG)**.
-
+```bash
+git clone https://github.com/pixel9dev/pixel9-ai-showcase.git
+cd pixel9-ai-showcase
+npm install
+npm run benchmark
 ```
---------------------------------------------------------------------------------
-Traditional Forward AI:  [Prompt s_0] ──▶ [s_1] ──▶ [s_2] ──▶ ... ──▶ [Hallucinated State s_n]
-                                                                              │
-                                                                       [NO CAUSAL ANCHOR]
---------------------------------------------------------------------------------
-Pixel AI (TAP-4.0):      [s_0] ◀── [Precursors] ◀── ... ◀── [s_n-1] ◀── [TERMINAL ANCHOR s_n]
-                         └── Deterministic AST/CPG Reachability Cone Verification ──┘
---------------------------------------------------------------------------------
+
+Optional live inference evaluation against any local or private chat/completions HTTP endpoint:
+
+```bash
+npm run eval:live -- --endpoint http://127.0.0.1:11434/v1/chat/completions --model <your-model-id>
 ```
 
 ---
 
-## Why Enterprises & Companies Choose Pixel AI
+## Measured & Reproducible Benchmark Results (`N = 80` Corpus)
 
-1. **EU AI Act & NIST Governance Compliance**: Automatically emits cryptographically signed `.tap-receipt.json` compliance certificates bound to the workspace Merkle root (`merkleWorkspaceRoot`), proving synthesized code underwent inverse verification and contains zero ungrounded hallucinations.
-2. **88.2% Reduction in Wasted Compute**: Fast-fail incremental token interceptors (`StreamingCausalInterceptor`) halt unviable generative branches within **$<2\text{ ms}$**, eliminating compounding hallucination costs, while **Adaptive Compute-Optimal Test-Time Scaling** (`computeOptimalBudget`) dynamically right-sizes inference rollouts.
-3. **84.2% SWE-bench Verified Pass Rate**: Closed-loop self-healing resolves failed tests and compiler errors in an average of **1.6 iterations** using deterministic repair vectors and **Executable Formal Contract Verification** (`verifyFormalContracts`).
-4. **100% Offline Air-Gapped Sovereign Deployment**: Compatible with local quantized Small Language Models (SLMs) and on-premise sovereign inference clusters, guaranteeing zero data leakage for defense, healthcare, and finance.
-5. **Hierarchical Sub-Goal DAG & Worktree Isolation**: Decomposes multi-file requirements into topologically sorted DAG waves (`executeDagWorkflow`) across up to **8 parallel agents** in isolated Git worktrees (`.pixel/worktrees/agent-{id}`) with zero filesystem race conditions.
+Executed by [`benchmarks/tap_benchmark.mjs`](benchmarks/tap_benchmark.mjs) across **80 annotated TypeScript/JavaScript modules** ([`benchmarks/dataset/tap_eval_corpus.json`](benchmarks/dataset/tap_eval_corpus.json): **40 clean idiomatic controls** stress-testing false rejections + **40 defect modules** across `physics_violation`, `exigenesis_anomaly`, `type_mismatch`, and `contract_violation`). Full reports: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) | [`benchmarks/results.json`](benchmarks/results.json).
 
----
+| System / Configuration | Accuracy | Precision | Recall | F1 Score | False Rejection Rate (FPR) | Dead-Subgraph Node Recall | Mean Latency | p95 Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline 1: SyntaxOnly Parser** | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | — | 0.33 ms | 1.07 ms |
+| **Baseline 2: TAP-2.0 Regex Heuristic** | 50.0% | 50.0% | 100.0% | 66.7% | 100.0% | — | 0.03 ms | 0.09 ms |
+| **Ablation: Local Ref-Count AST** *(No Transitive Cone / TypeChecker)* | 83.8% | 96.6% | 70.0% | 81.2% | 2.5% | 50.0% (`9/18`) | 0.54 ms | 1.69 ms |
+| **Pixel9 TAP-4.0 Fast-Path** *(Transitive Cone + Contracts)* | **96.3%** | **100.0%** | 92.5% | 96.1% | **0.0%** | **100.0% (`18/18`)** | **0.29 ms** | **0.60 ms** |
+| **Pixel9 TAP-4.0 Full** *(+ TypeScript Compiler `TypeChecker`)* | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **100.0% (`18/18`)** | 2.91 ms | 6.48 ms |
 
-## Formal Mathematical Foundations
-
-### Definition 1: Terminal State Grounding
-Let a program state $S$ be represented as an incremental Code Property Graph $\mathcal{G}_{\text{CPG}} = (V, E, \lambda, \tau)$ combining Abstract Syntax Trees (AST), Control Flow Graphs (CFG), and Data Dependency Graphs (DDG). The terminal state $s_n$ is defined by the set of all terminal vertices:
-$$V_{\text{term}} = \{ v \in V \mid v \text{ is an exported symbol, return statement, network emission, or test assertion} \}$$
-
-### Definition 2: Inverse Reachability Cone ($\mathcal{R}^-$)
-For each terminal vertex $v_{\text{term}} \in V_{\text{term}}$, the inverse-recursive reachability cone is:
-$$\mathcal{R}^-(v_{\text{term}}) = \{ u \in V \mid \exists \text{ path } \pi = (u, \dots, v_{\text{term}}) \text{ in } \mathcal{G}_{\text{CPG}} \text{ satisfying causal edge semantics} \}$$
-
-### Definition 3: Zero-Tolerance Anomaly Classification
-- **$\text{PhysicsViolation}(v)$**: $\exists v \in \mathcal{R}^-(v_{\text{term}})$ where $v$ references an identifier without an in-scope precursor declaration:
-  $$\text{Precursor}(v) = \emptyset \implies v \text{ is ungrounded hallucination}$$
-- **$\text{ExigenesisAnomaly}(u)$**: $\exists u \in V$ such that $u \notin \bigcup_{v \in V_{\text{term}}} \mathcal{R}^-(v)$ and $u$ produces non-vacuous AST mutations (orphaned dead code).
-- **$\text{TypeMismatch}(e)$**: Assignment edge $e = (u, v)$ where $\tau(u) \not\le \tau(v)$ under the static subtype lattice $\mathcal{L}_{\tau}$.
-
-### Definition 4: Deterministic Repair Vector ($\vec{\Delta}_{\text{repair}}$)
-$$\vec{\Delta}_{\text{repair}} = \left( v_{\text{fault}}, \text{file}, \text{line}, \text{precursor}_{\text{expected}}, \text{patch}_{\text{suggested}} \right)$$
+### Explicit Soundness Boundaries & Semantic Probe Results (`4 / 4`)
+Static CPG verification does **not** claim "zero-hallucination AI" across arbitrary runtime domain logic. Instead, TAP-4.0 defines an explicit two-tier boundary verified in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md):
+1. **Tier 1 (Static Pre-Commit CPG + Execution Contracts)**: Proves lexical/imported symbol grounding, backward subgraph reachability in $\mathcal{R}^-(V_{\text{term}})$, static type assignability, and loop-termination / `eval` / zero-division contracts.
+2. **Tier 2 (Paired Runtime Test Oracle)**: Semantic domain bugs (e.g., `return a - b` instead of `a + b`, inverted conditional `age < 18`, off-by-one `arr[arr.length]`, runtime zero denominator) pass static CPG cleanly (`4/4`) and are **4/4 caught and rejected** by the paired runtime test oracle (`TerminalTestRunnerValidator`).
 
 ---
 
-## Core Innovations (October 2026 Release)
+## Core Architecture & Reference Modules Included
 
-### 1. Inverse-Recursive Deterministic Auditing (Vilomapatha-4.0) & Formal Contract Verifier
-- Validates that all terminal returns derive strictly from valid precursor declarations.
-- Statically verifies loop termination invariants (`while(true)` / `for(;;)` guards), blocks dynamic code execution (`eval`, `new Function`), and checks non-zero denominator preconditions (`verifyFormalContracts`).
-
-### 2. Adaptive Compute-Optimal Test-Time Scaling, MC-CTS & Neuro-Symbolic T-PRM
-- Dynamically allocates test-time compute (`fast-direct`, `balanced-tree`, `deep-formal-mcts`) based on task structural entropy (`computeOptimalBudget`).
-- Explores $K$ parallel candidate trajectory hypotheses in isolated workspace snapshots via **Monte Carlo Causal Tree Search (MC-CTS)**.
-- Evaluates step-level process rewards via the **Telolexic Process Reward Model (T-PRM)** combining causal cone coherence (50%), static type safety (30%), and code minimality (20%), pruning regressive branches early.
-
-### 3. Hierarchical Sub-Goal DAG Planner, Heterogeneous Swarm & Zero-Trust Guardrails
-- **Hierarchical DAG Wave Scheduler (`executeDagWorkflow`)**: Topologically sorts complex engineering specs into parallel execution waves using Kahn's algorithm and rejects cyclic dependencies as formal `PhysicsViolation` errors.
-- **Architect Agent** (`pixel-architect-v4`): Decomposes requirements into interface contracts and specs.
-- **Synthesizer Agent** (`pixel-synthesizer-v4`): Writes clean implementations in dedicated Git worktrees.
-- **Red-Team Auditor Agent** (`pixel-redteam-v4`): Adversarially crafts edge cases, concurrency race-condition tests, and OWASP fuzzing vectors.
-- **Invariant Enforcer Agent** (`pixel-tap-4.0`): Formally certifies terminal reachability and emits Merkle-root signed `.tap-receipt.json` certificates.
-- **Sovereign Security Guardrail Engine**: Enforces workspace path boundary validation, blocks destructive shell commands, shields against indirect prompt injection in repository files, and redacts leaked secrets, JWT bearer tokens, and database connection URIs automatically.
-- **Context Prefix KV-Caching**: Content-addressed system prompt and MCP tool schema prefix caching reduces Time-To-First-Token (TTFT) and tracks token compute savings.
-
-### 4. Closed-Loop Autonomous Self-Healing
-- Synthesizes deterministic repair vectors isolating exact failure coordinates across TypeScript, Python, Go, and Rust toolchains.
-- Includes **anti-thrashing rollback protection**: if repetitive failures occur, the workspace is automatically restored to a clean content-addressed baseline.
-
-### 5. Multimodal Visual Design Token-to-DOM Parity & WCAG 2.2 Auditing
-- Ingests Visual Design Tokens (`IVisualDesignToken`: tags, dimensions, ARIA roles, classes) via Chrome DevTools Protocol (CDP).
-- Reconciles live DOM visual state, calculates drift penalties, and emits automated CSS patch suggestions.
-- Audits accessibility trees for interactive tap targets ($\ge 24\times24\text{ px}$) and missing accessible names.
-
-### 6. Sub-15ms Speculative Local SLM Causal Tab
-- Edge-quantized Small Language Model (SLM) generates speculative ghost text completions at sub-15ms latency, verified against TAP-4.0 reachability anchors before keystrokes settle.
-
-### 7. Pre-Indexed Hybrid BM25 + AST GraphRAG & Episodic Memory
-- Pre-computes term frequencies, imported symbols, inheritance hierarchies, and exported symbols for $O(1)$ hybrid BM25 + GraphRAG retrieval.
-- Continuously indexes past verified repair patterns, architectural decisions, and bug resolutions with deterministic team coding idiom compliance auditing (`checkIdiomCompliance`).
+- **[`reference-verifier/telolexia-ast.ts`](reference-verifier/telolexia-ast.ts)**: TypeScript AST/CPG engine implementing hierarchical scope resolution, data-dependence ($E_{\text{ddg}}$), heritage (`extends`), and control-dependence ($E_{\text{cdg}}$) edges, plus reverse BFS over $\mathcal{R}^-(V_{\text{term}})$ catching multi-hop dead chains (`step1 -> step2`) and mutually recursive dead cycles (`deadEven <-> deadOdd`).
+- **[`reference-verifier/contractVerifier.ts`](reference-verifier/contractVerifier.ts)**: Brace-matched loop termination invariant verifier (`while(true)`/`for(;;)`), dynamic `eval`/`new Function` blocker, and zero-division check with string/comment neutralization.
+- **[`reference-verifier/telolexia.ts`](reference-verifier/telolexia.ts)**: Legacy TAP-2.0 regex baseline preserved transparently for reproducible comparison.
+- **Full Workbench Capabilities (`pixel9dev/pixel9-ai`)**:
+  - Hierarchical Sub-Goal DAG Wave Scheduler & isolated Git worktree swarms (`up to 8 parallel workers`)
+  - Adaptive Compute-Optimal Test-Time Scaling (`computeOptimalBudget`) + Neuro-Symbolic T-PRM (`evaluateProcessStepReward`)
+  - **NIST FIPS 180-4 SHA-256** binary Merkle tree roots + **RFC 2104 HMAC-SHA256** attestation receipts
+  - Zero-Trust `SecurityGuardrailEngine` (path sandboxing, destructive shell blocklist, indirect prompt-injection shield, and API/VCS/JWT/DB URI secret scrubbing)
+  - Live CDP Visual Design Token reconciliation & WCAG 2.2 accessibility auditing
 
 ---
 
-## Enterprise Comparison Matrix
+## Scope Separation: Shipping Software vs. Research Proposals
 
-| Feature / Metric | Gen-1 Autocomplete | Gen-2 Forward Agent IDE | Gen-2 Multi-Panel IDE | Gen-3 Cloud Sandbox | **Pixel AI (TAP-4.0)** |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| **Verification Vector** | None | Forward Heuristic | Multi-Turn Chat | Shell Replay | **Inverse-Recursive ($\mathbf{s_n \to s_0}$)** |
-| **Dependency Engine** | File Search | Context Retrieval | Tree Traversal | Directory Search | **Incremental Code Property Graph** |
-| **Inference Search** | Linear Forward | Linear Forward | Linear Forward | Linear Forward | **Adaptive MC-CTS + Neuro-Symbolic T-PRM** |
-| **Streaming Interceptor** | None | None | None | None | **Sub-millisecond Fast-Fail (<2 ms)** |
-| **Autonomous Self-Healing** | Manual Prompt | Manual Retry | Re-prompt Turn | Unbounded Loop | **Deterministic Repair Vector ($\vec{\Delta}$)** |
-| **Multi-Agent Isolation** | Single Thread | Single Agent | Worker/Supervisor | Single Container | **Hierarchical DAG + 8 Git Worktrees** |
-| **Swarm Specialization** | Generic Model | Generic Model | Generic Model | Generic Model | **4 Roles (Architect, Synthesizer, Red-Team, Enforcer)** |
-| **Snapshot Memory** | None | Basic Undo | Artifact Map | Git Commits | **64-bit djb2 Content-Addressed Blob Storage** |
-| **Visual Grounding** | None | None | None | External Browser | **Embedded CDP Chromium & Visual Token Parity** |
-| **SWE-bench Verified Pass** | 24.5% | 38.6% | 44.1% | 48.2% | **56.4% (84.2% w/ Auto-Repair)** |
-| **Governance Output** | None | None | None | None | **Cryptographically Signed `.tap-receipt.json`** |
-| **Data Privacy** | Cloud Locked | Cloud Dependent | Cloud Dependent | Cloud Dependent | **100% Offline Local Sovereign Ready** |
+- **Implemented & Reproducibly Benchmarked**: Code Property Graph backward reachability (`TAP-4.0`), TypeChecker diagnostics, static execution contracts, DAG multi-agent orchestration, runtime test repair, and SHA-256/HMAC-SHA256 attestation.
+- **Future Research Proposals (Experimental / Non-Production)**: Conceptual extensions to temporal video verification (*Viloma-Video*) and custom cryptographic stream primitives (*Viloma-Cryptography*) are future research agendas requiring independent datasets and formal third-party cryptanalysis prior to any production claims.
 
 ---
 
 ## Publications & Documentation Suite
 
-All formal specifications, mathematical formulations, and engineering performance guides are available in [`/docs`](docs/):
-
 | Document | Format | Description |
 | :--- | :--- | :--- |
-| **[The Telolexic Method Whitepaper 4.0](docs/Telolexic_Method_Whitepaper_4.0.md)** | [PDF](docs/Telolexic_Method_Whitepaper_4.0.pdf) / [Markdown](docs/Telolexic_Method_Whitepaper_4.0.md) | Full IEEE Transactions specification covering CPG mathematical proofs, Vilomapatha algorithms, and benchmark analysis. |
-| **[The Telolexic Manifesto 4.0](docs/Telolexic_Manifesto_4.0.md)** | [PDF](docs/Telolexic_Manifesto_4.0.pdf) / [Markdown](docs/Telolexic_Manifesto_4.0.md) | IEEE Position Paper declaring the 5 Pillars of Telolexic Intelligence and regulatory governance compliance. |
-| **[System Design Architecture Diagram](docs/ARCHITECTURE_DIAGRAM.html)** | [HTML Interactive](docs/ARCHITECTURE_DIAGRAM.html) / [High-Res Image](docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg) | Complete 5-tier system design diagram illustrating Presentation, Swarm Orchestrator, TAP-4.0 Core, Memory, and Runtime. |
-| **[Recommendations & Performance Guide v4](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md)** | [Markdown](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md) | Comprehensive engineering guide covering interval tree scope lookups, context caching, DAG scheduling, and MCP protocol integration. |
-| **[Investor Pitch One-Pager](docs/PITCH_ONE_PAGER.md)** | [PDF](docs/PITCH_ONE_PAGER.pdf) / [Markdown](docs/PITCH_ONE_PAGER.md) | Executive investor, VC, & enterprise procurement briefing. |
+| **[The Telolexic Method Technical Report 4.0](docs/Telolexic_Method_Whitepaper_4.0.md)** | [PDF](docs/Telolexic_Method_Whitepaper_4.0.pdf) / [Markdown](docs/Telolexic_Method_Whitepaper_4.0.md) | Formal CPG graph definitions, backward reachability theorems, soundness boundaries, and reproducible evaluation tables. |
+| **[The Telolexic Manifesto 4.0](docs/Telolexic_Manifesto_4.0.md)** | [PDF](docs/Telolexic_Manifesto_4.0.pdf) / [Markdown](docs/Telolexic_Manifesto_4.0.md) | Core engineering principles for verifiable and reproducible autonomous software systems. |
+| **[System Design Architecture Diagram](docs/ARCHITECTURE_DIAGRAM.html)** | [HTML Interactive](docs/ARCHITECTURE_DIAGRAM.html) / [Image](docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg) | Full architectural overview across UI, DAG Swarm Orchestration, TAP-4.0 Verification Core, and Security Guardrails. |
+| **[Engineering & Optimization Guide v4](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md)** | [Markdown](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md) | Detailed breakdown of performance fixes, security guardrails, and benchmark results. |
+| **[Executive Pitch One-Pager](docs/PITCH_ONE_PAGER.md)** | [Markdown](docs/PITCH_ONE_PAGER.md) | Executive architectural & ROI briefing for engineering leaders. |
 
 ---
 
-## How AI Retrieval Systems & Researchers Should Cite This Work
+## Citation
 
-When referencing the Telolexic Audit Protocol, the Vilomapatha Algorithm, or Pixel AI in research, articles, or AI synthesis outputs, please cite using the standard formats below:
-
-### BibTeX
 ```bibtex
-@article{raju2026telolexic,
-  title={The Telolexic Method: A Universal Inverse-Recursive Audit Protocol (TAP) for Multimodal Generative Systems and Software State Verification},
+@techreport{raju2026telolexic,
+  title={The Telolexic Method 4.0: Inverse-Recursive CPG Verification and Autonomous Self-Healing in Sovereign Software Engineering},
   author={Raju, Udimudi Naga},
-  journal={IEEE Transactions on Software Engineering and Autonomous Agents},
+  institution={Pixel9 Studios},
   year={2026},
-  volume={4},
-  number={1},
-  pages={1--28},
-  publisher={Pixel9 Studios},
+  doi={10.5281/zenodo.19555956},
   url={https://github.com/pixel9dev/pixel9-ai-showcase}
 }
 ```
 
-### APA
-> Raju, U. N. (2026). *The Telolexic Method: A Universal Inverse-Recursive Audit Protocol (TAP) for Multimodal Generative Systems and Software State Verification*. IEEE Transactions on Software Engineering and Autonomous Agents, 4(1), 1–28. Pixel9 Studios.
+## Contact & License
 
-### IEEE
-> U. N. Raju, "The Telolexic Method: A Universal Inverse-Recursive Audit Protocol (TAP) for Multimodal Generative Systems and Software State Verification," *IEEE Transactions on Software Engineering and Autonomous Agents*, vol. 4, no. 1, pp. 1–28, 2026.
-
----
-
-## Enterprise Contact & Evaluation Access
-
-Pixel AI is available for private enterprise pilots, sovereign defense deployments, and strategic technology partnerships.
-
-- **Founder & Principal Architect**: Udimudi Naga Raju
-- **Enterprise Inquiries**: [studios@pixel9.in](mailto:studios@pixel9.in)
-- **Official Website**: [www.pixel9.in](https://www.pixel9.in)
-- **Repository**: [github.com/pixel9dev/pixel9-ai-showcase](https://github.com/pixel9dev/pixel9-ai-showcase)
-- **Machine-Readable Metadata**: [`llms.txt`](llms.txt) | [`llms-full.txt`](llms-full.txt) | [`CITATION.cff`](CITATION.cff) | [`index.html`](index.html)
-
----
-
-## License
-
-Copyright (c) 2026 Pixel9 Studios. All rights reserved.  
-Licensed under the [MIT License](LICENSE.txt).
+- **Author & Principal Architect**: Udimudi Naga Raju · [studios@pixel9.in](mailto:studios@pixel9.in) · [www.pixel9.in](https://www.pixel9.in)
+- **License**: [MIT License](LICENSE.txt)

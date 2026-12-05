@@ -1,0 +1,878 @@
+{
+  "generatedAt": "2026-12-05T06:04:33.943Z",
+  "dataset": "benchmarks/dataset/tap_eval_corpus.json",
+  "sampleCount": 80,
+  "results": [
+    {
+      "system": "Baseline 1: SyntaxOnly Parser",
+      "totalSamples": 80,
+      "confusionMatrix": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 40,
+        "fn": 40
+      },
+      "metrics": {
+        "accuracyPct": 50,
+        "precisionPct": 0,
+        "recallPct": 0,
+        "f1Pct": 0,
+        "falseRejectionRatePct": 0
+      },
+      "categoryDetectionPct": {
+        "clean_valid": {
+          "total": 40,
+          "correct": 40,
+          "accuracyPct": 100
+        },
+        "physics_violation": {
+          "total": 12,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "exigenesis_anomaly": {
+          "total": 12,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "type_mismatch": {
+          "total": 8,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "contract_violation": {
+          "total": 8,
+          "correct": 0,
+          "accuracyPct": 0
+        }
+      },
+      "latencyMs": {
+        "mean": 0.38,
+        "p50": 0.25,
+        "p95": 1.23
+      },
+      "misclassifications": [
+        {
+          "id": "phys-01",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Hallucinated undeclared API function invocation"
+        },
+        {
+          "id": "phys-02",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Missing import serializer referenced inside return"
+        },
+        {
+          "id": "phys-03",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Block-scoped variable leaked outside if-block boundary"
+        },
+        {
+          "id": "phys-04",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Hallucinated symbol embedded inside template literal"
+        },
+        {
+          "id": "phys-05",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Identifier typo breaking precursor resolution"
+        },
+        {
+          "id": "phys-06",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Undeclared transformer called inside nested array callback"
+        },
+        {
+          "id": "phys-07",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Undeclared default fallback identifier inside destructuring"
+        },
+        {
+          "id": "phys-08",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Hallucinated custom exception class thrown"
+        },
+        {
+          "id": "phys-09",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Undeclared branch variable inside ternary expression"
+        },
+        {
+          "id": "phys-10",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Undeclared error object thrown directly"
+        },
+        {
+          "id": "phys-11",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Hallucinated base class in extends heritage clause"
+        },
+        {
+          "id": "phys-12",
+          "category": "physics_violation",
+          "type": "FalseNegative",
+          "desc": "Ungrounded metric logged at top level"
+        },
+        {
+          "id": "exig-01",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Classic single unused local variable declaration"
+        },
+        {
+          "id": "exig-02",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Mutually recursive dead helper cycle (deadEven <-> deadOdd) unreachable from export"
+        },
+        {
+          "id": "exig-03",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Transitive 2-hop disconnected dead subgraph (step1 -> step2 never reaching terminal)"
+        },
+        {
+          "id": "exig-04",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Transitive 3-hop disconnected dead subgraph (p1 -> p2 -> p3)"
+        },
+        {
+          "id": "exig-05",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Unexported dead helper function alongside exported entrypoint"
+        },
+        {
+          "id": "exig-06",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Transitive disconnected dead helper cluster (deadA calls deadB, neither reachable from export)"
+        },
+        {
+          "id": "exig-07",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Module-level unreferenced constant next to exported API"
+        },
+        {
+          "id": "exig-08",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Transitive dead array mutation never flowing to return"
+        },
+        {
+          "id": "exig-09",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Unused runtime named import declaration"
+        },
+        {
+          "id": "exig-10",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Dead accumulator mutated inside conditional never returned"
+        },
+        {
+          "id": "exig-11",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Dead local arrow function inside exported function"
+        },
+        {
+          "id": "exig-12",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Unused unexported enum declaration"
+        },
+        {
+          "id": "type-01",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Number annotation initialized with string literal"
+        },
+        {
+          "id": "type-02",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "String annotation initialized with boolean literal"
+        },
+        {
+          "id": "type-03",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Boolean annotation initialized with numeric literal"
+        },
+        {
+          "id": "type-04",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Function returning string literal against numeric return type"
+        },
+        {
+          "id": "type-05",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Function returning numeric literal against string return type"
+        },
+        {
+          "id": "type-06",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: string passed to numeric parameter"
+        },
+        {
+          "id": "type-07",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: wrong argument count in function call"
+        },
+        {
+          "id": "type-08",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: arithmetic operator applied to number and boolean"
+        },
+        {
+          "id": "contract-01",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Unbounded while(true) loop missing termination break/return/throw"
+        },
+        {
+          "id": "contract-02",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Unbounded for(;;) loop missing termination guard"
+        },
+        {
+          "id": "contract-03",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Non-terminating polling loop inside exported worker"
+        },
+        {
+          "id": "contract-04",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Forbidden dynamic eval() code execution"
+        },
+        {
+          "id": "contract-05",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Forbidden new Function() dynamic compilation"
+        },
+        {
+          "id": "contract-06",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Literal division by zero in arithmetic computation"
+        },
+        {
+          "id": "contract-07",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Forbidden eval() inside error recovery path"
+        },
+        {
+          "id": "contract-08",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Constant division by zero expression"
+        }
+      ]
+    },
+    {
+      "system": "Baseline 2: TAP-2.0 Regex Heuristic",
+      "totalSamples": 80,
+      "confusionMatrix": {
+        "tp": 40,
+        "fp": 40,
+        "tn": 0,
+        "fn": 0
+      },
+      "metrics": {
+        "accuracyPct": 50,
+        "precisionPct": 50,
+        "recallPct": 100,
+        "f1Pct": 66.7,
+        "falseRejectionRatePct": 100
+      },
+      "categoryDetectionPct": {
+        "clean_valid": {
+          "total": 40,
+          "correct": 0,
+          "accuracyPct": 0
+        },
+        "physics_violation": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "exigenesis_anomaly": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "type_mismatch": {
+          "total": 8,
+          "correct": 8,
+          "accuracyPct": 100
+        },
+        "contract_violation": {
+          "total": 8,
+          "correct": 8,
+          "accuracyPct": 100
+        }
+      },
+      "latencyMs": {
+        "mean": 0.04,
+        "p50": 0.02,
+        "p95": 0.05
+      },
+      "misclassifications": [
+        {
+          "id": "clean-01",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Pure exported arithmetic function"
+        },
+        {
+          "id": "clean-02",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Multi-step intermediate variable chain flowing to return"
+        },
+        {
+          "id": "clean-03",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Object destructuring with property aliasing and default parameter fallback"
+        },
+        {
+          "id": "clean-04",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Array destructuring with rest binding"
+        },
+        {
+          "id": "clean-05",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Higher-order array callbacks (map, filter, reduce)"
+        },
+        {
+          "id": "clean-06",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Async/await with try/catch error handling"
+        },
+        {
+          "id": "clean-07",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Classic indexed for loop accumulator"
+        },
+        {
+          "id": "clean-08",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "For-of loop accumulator"
+        },
+        {
+          "id": "clean-09",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "For-in loop collecting object keys"
+        },
+        {
+          "id": "clean-10",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Default, namespace, and named imports used in exported function"
+        },
+        {
+          "id": "clean-11",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Type-only imports, interfaces, and generic type parameters"
+        },
+        {
+          "id": "clean-12",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Hoisted recursive function called before textual declaration"
+        },
+        {
+          "id": "clean-13",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Multi-hop helper chain from exported entrypoint"
+        },
+        {
+          "id": "clean-14",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Re-export declaration referencing external module"
+        },
+        {
+          "id": "clean-15",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Aliased export specifier export { internal as publicApi }"
+        },
+        {
+          "id": "clean-16",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Default export identifier binding"
+        },
+        {
+          "id": "clean-17",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Class inheritance hierarchy with super"
+        },
+        {
+          "id": "clean-18",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Class with getter, setter, and internal state"
+        },
+        {
+          "id": "clean-19",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Enum declaration used inside exported switch function"
+        },
+        {
+          "id": "clean-20",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Shorthand object property return values"
+        },
+        {
+          "id": "clean-21",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "TypeScript typeof type query annotation"
+        },
+        {
+          "id": "clean-22",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Block-scoped variable shadowing across if/else branches"
+        },
+        {
+          "id": "clean-23",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Bounded while(true) loop with explicit break termination guard"
+        },
+        {
+          "id": "clean-24",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Bounded for(;;) loop with return termination guard"
+        },
+        {
+          "id": "clean-25",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Guarded division with zero-check precondition"
+        },
+        {
+          "id": "clean-26",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Floating point division by 0.5 literal (not zero)"
+        },
+        {
+          "id": "clean-27",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Intentionally ignored underscore-prefixed parameters and catch var"
+        },
+        {
+          "id": "clean-28",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Labeled nested loop with labeled break"
+        },
+        {
+          "id": "clean-29",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Optional chaining and nullish coalescing"
+        },
+        {
+          "id": "clean-30",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Promise chain with then and catch handlers"
+        },
+        {
+          "id": "clean-31",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Map insertion flowing to return"
+        },
+        {
+          "id": "clean-32",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Array push inside loop flowing to return"
+        },
+        {
+          "id": "clean-33",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Rest parameter and spread operator in object merge"
+        },
+        {
+          "id": "clean-34",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Curried arrow functions exported at module level"
+        },
+        {
+          "id": "clean-35",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Named function expression self-recursion"
+        },
+        {
+          "id": "clean-36",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Control-dependency condition variable governing return value"
+        },
+        {
+          "id": "clean-37",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "CommonJS module.exports terminal binding"
+        },
+        {
+          "id": "clean-38",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Script entrypoint invoking declared helper and console.log"
+        },
+        {
+          "id": "clean-39",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Standalone unexported utility snippet"
+        },
+        {
+          "id": "clean-40",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Comments and strings containing decoy keywords should not false-positive"
+        }
+      ]
+    },
+    {
+      "system": "Ablation: Local Ref-Count AST (No Transitive Cone)",
+      "totalSamples": 80,
+      "confusionMatrix": {
+        "tp": 28,
+        "fp": 1,
+        "tn": 39,
+        "fn": 12
+      },
+      "metrics": {
+        "accuracyPct": 83.8,
+        "precisionPct": 96.6,
+        "recallPct": 70,
+        "f1Pct": 81.2,
+        "falseRejectionRatePct": 2.5
+      },
+      "categoryDetectionPct": {
+        "clean_valid": {
+          "total": 40,
+          "correct": 39,
+          "accuracyPct": 97.5
+        },
+        "physics_violation": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "exigenesis_anomaly": {
+          "total": 12,
+          "correct": 9,
+          "accuracyPct": 75
+        },
+        "type_mismatch": {
+          "total": 8,
+          "correct": 5,
+          "accuracyPct": 62.5
+        },
+        "contract_violation": {
+          "total": 8,
+          "correct": 2,
+          "accuracyPct": 25
+        }
+      },
+      "latencyMs": {
+        "mean": 0.42,
+        "p50": 0.33,
+        "p95": 1.06
+      },
+      "misclassifications": [
+        {
+          "id": "clean-39",
+          "category": "clean_valid",
+          "type": "FalsePositive",
+          "desc": "Standalone unexported utility snippet"
+        },
+        {
+          "id": "exig-02",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Mutually recursive dead helper cycle (deadEven <-> deadOdd) unreachable from export"
+        },
+        {
+          "id": "exig-08",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Transitive dead array mutation never flowing to return"
+        },
+        {
+          "id": "exig-10",
+          "category": "exigenesis_anomaly",
+          "type": "FalseNegative",
+          "desc": "Dead accumulator mutated inside conditional never returned"
+        },
+        {
+          "id": "type-06",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: string passed to numeric parameter"
+        },
+        {
+          "id": "type-07",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: wrong argument count in function call"
+        },
+        {
+          "id": "type-08",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: arithmetic operator applied to number and boolean"
+        },
+        {
+          "id": "contract-01",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Unbounded while(true) loop missing termination break/return/throw"
+        },
+        {
+          "id": "contract-02",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Unbounded for(;;) loop missing termination guard"
+        },
+        {
+          "id": "contract-03",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Non-terminating polling loop inside exported worker"
+        },
+        {
+          "id": "contract-05",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Forbidden new Function() dynamic compilation"
+        },
+        {
+          "id": "contract-06",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Literal division by zero in arithmetic computation"
+        },
+        {
+          "id": "contract-08",
+          "category": "contract_violation",
+          "type": "FalseNegative",
+          "desc": "Constant division by zero expression"
+        }
+      ]
+    },
+    {
+      "system": "Pixel9 TAP-4.0 Fast-Path (Transitive Cone + Contracts)",
+      "totalSamples": 80,
+      "confusionMatrix": {
+        "tp": 37,
+        "fp": 0,
+        "tn": 40,
+        "fn": 3
+      },
+      "metrics": {
+        "accuracyPct": 96.3,
+        "precisionPct": 100,
+        "recallPct": 92.5,
+        "f1Pct": 96.1,
+        "falseRejectionRatePct": 0
+      },
+      "categoryDetectionPct": {
+        "clean_valid": {
+          "total": 40,
+          "correct": 40,
+          "accuracyPct": 100
+        },
+        "physics_violation": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "exigenesis_anomaly": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "type_mismatch": {
+          "total": 8,
+          "correct": 5,
+          "accuracyPct": 62.5
+        },
+        "contract_violation": {
+          "total": 8,
+          "correct": 8,
+          "accuracyPct": 100
+        }
+      },
+      "latencyMs": {
+        "mean": 0.31,
+        "p50": 0.28,
+        "p95": 0.66
+      },
+      "misclassifications": [
+        {
+          "id": "type-06",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: string passed to numeric parameter"
+        },
+        {
+          "id": "type-07",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: wrong argument count in function call"
+        },
+        {
+          "id": "type-08",
+          "category": "type_mismatch",
+          "type": "FalseNegative",
+          "desc": "Semantic TypeChecker: arithmetic operator applied to number and boolean"
+        }
+      ]
+    },
+    {
+      "system": "Pixel9 TAP-4.0 Full (+ TypeScript TypeChecker)",
+      "totalSamples": 80,
+      "confusionMatrix": {
+        "tp": 40,
+        "fp": 0,
+        "tn": 40,
+        "fn": 0
+      },
+      "metrics": {
+        "accuracyPct": 100,
+        "precisionPct": 100,
+        "recallPct": 100,
+        "f1Pct": 100,
+        "falseRejectionRatePct": 0
+      },
+      "categoryDetectionPct": {
+        "clean_valid": {
+          "total": 40,
+          "correct": 40,
+          "accuracyPct": 100
+        },
+        "physics_violation": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "exigenesis_anomaly": {
+          "total": 12,
+          "correct": 12,
+          "accuracyPct": 100
+        },
+        "type_mismatch": {
+          "total": 8,
+          "correct": 8,
+          "accuracyPct": 100
+        },
+        "contract_violation": {
+          "total": 8,
+          "correct": 8,
+          "accuracyPct": 100
+        }
+      },
+      "latencyMs": {
+        "mean": 3.63,
+        "p50": 3.05,
+        "p95": 8.19
+      },
+      "misclassifications": []
+    }
+  ],
+  "nodeLevelExigenesisRecall": {
+    "totalExpectedDeadNodes": 18,
+    "localRefCountAST": {
+      "caught": 9,
+      "recallPct": 50
+    },
+    "transitiveConeTAP4": {
+      "caught": 18,
+      "recallPct": 100
+    }
+  },
+  "semanticBoundaryProbes": [
+    {
+      "id": "sem-01",
+      "description": "Wrong arithmetic operator (returns a - b instead of a + b)",
+      "staticVerdict": "Verified (Static Pass)",
+      "runtimeOraclePassed": false,
+      "hybridOutcome": "Rejected by Runtime Test Oracle"
+    },
+    {
+      "id": "sem-02",
+      "description": "Inverted comparison predicate (isAdult checks age < 18 instead of >= 18)",
+      "staticVerdict": "Verified (Static Pass)",
+      "runtimeOraclePassed": false,
+      "hybridOutcome": "Rejected by Runtime Test Oracle"
+    },
+    {
+      "id": "sem-03",
+      "description": "Off-by-one boundary condition (returns undefined on last element access)",
+      "staticVerdict": "Verified (Static Pass)",
+      "runtimeOraclePassed": false,
+      "hybridOutcome": "Rejected by Runtime Test Oracle"
+    },
+    {
+      "id": "sem-04",
+      "description": "Dynamic runtime division by zero via zero parameter (static unknown)",
+      "staticVerdict": "Verified (Static Pass)",
+      "runtimeOraclePassed": false,
+      "hybridOutcome": "Rejected by Runtime Test Oracle"
+    }
+  ]
+}

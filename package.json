@@ -1,0 +1,18 @@
+{
+  "name": "pixel9-tap-reference",
+  "version": "4.0.1",
+  "description": "Pixel9 AI — Open Reference Verifier (Telolexic Audit Protocol TAP-4.0) & Reproducible Verification Benchmark Suite",
+  "license": "MIT",
+  "type": "module",
+  "author": "Udimudi Naga Raju (Pixel9 Studios)",
+  "repository": "https://github.com/pixel9dev/pixel9-ai-showcase",
+  "scripts": {
+    "build": "tsc -p reference-verifier/tsconfig.json",
+    "benchmark": "npm run build && node benchmarks/tap_benchmark.mjs",
+    "test": "npm run benchmark",
+    "eval:live": "npm run build && node benchmarks/live_llm_eval.mjs"
+  },
+  "dependencies": {
+    "typescript": "^5.1.3"
+  }
+}

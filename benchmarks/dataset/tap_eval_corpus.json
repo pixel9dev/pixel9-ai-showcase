@@ -1,0 +1,650 @@
+{
+  "datasetVersion": "1.0.0",
+  "description": "Balanced 80-module TypeScript/JavaScript verification evaluation corpus for TAP-4.0 causal reachability, contract checking, and false-rejection testing.",
+  "cases": [
+    {
+      "id": "clean-01",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Pure exported arithmetic function",
+      "code": "export function add(a: number, b: number): number {\n  return a + b;\n}"
+    },
+    {
+      "id": "clean-02",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Multi-step intermediate variable chain flowing to return",
+      "code": "export function computeTotal(price: number, qty: number, taxRate: number): number {\n  const subtotal = price * qty;\n  const tax = subtotal * taxRate;\n  return subtotal + tax;\n}"
+    },
+    {
+      "id": "clean-03",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Object destructuring with property aliasing and default parameter fallback",
+      "code": "export function readPort(cfg: { port?: number }, defaultPort: number): number {\n  const { port: selected = defaultPort } = cfg;\n  return selected;\n}"
+    },
+    {
+      "id": "clean-04",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Array destructuring with rest binding",
+      "code": "export function headAndCount(items: number[]): { head: number; tailLen: number } {\n  const [first, ...rest] = items;\n  return { head: first, tailLen: rest.length };\n}"
+    },
+    {
+      "id": "clean-05",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Higher-order array callbacks (map, filter, reduce)",
+      "code": "export function sumPositiveDoubles(nums: number[]): number {\n  return nums\n    .filter(n => n > 0)\n    .map(v => v * 2)\n    .reduce((acc, val) => acc + val, 0);\n}"
+    },
+    {
+      "id": "clean-06",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Async/await with try/catch error handling",
+      "code": "export async function fetchSafely(url: string): Promise<string> {\n  try {\n    const res = await fetch(url);\n    return await res.text();\n  } catch (err) {\n    console.error(err);\n    return '';\n  }\n}"
+    },
+    {
+      "id": "clean-07",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Classic indexed for loop accumulator",
+      "code": "export function sumIndexed(values: number[]): number {\n  let total = 0;\n  for (let i = 0; i < values.length; i++) {\n    total += values[i];\n  }\n  return total;\n}"
+    },
+    {
+      "id": "clean-08",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "For-of loop accumulator",
+      "code": "export function joinWords(words: string[]): string {\n  let out = '';\n  for (const w of words) {\n    out += w;\n  }\n  return out;\n}"
+    },
+    {
+      "id": "clean-09",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "For-in loop collecting object keys",
+      "code": "export function collectKeys(record: Record<string, string>): string[] {\n  const keys: string[] = [];\n  for (const k in record) {\n    keys.push(k);\n  }\n  return keys;\n}"
+    },
+    {
+      "id": "clean-10",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Default, namespace, and named imports used in exported function",
+      "code": "import defaultLogger from './logger';\nimport * as path from 'path';\nimport { readFile } from './fs';\nexport function loadConfig(dir: string) {\n  const target = path.join(dir, 'cfg.json');\n  defaultLogger(target);\n  return readFile(target);\n}"
+    },
+    {
+      "id": "clean-11",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Type-only imports, interfaces, and generic type parameters",
+      "code": "import type { Token } from './types';\ninterface Box<T> { value: T; }\ntype Label = string;\nexport function wrapBox<T>(val: T, label: Label, tok: Token): Box<T> {\n  console.log(label, tok);\n  return { value: val };\n}"
+    },
+    {
+      "id": "clean-12",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Hoisted recursive function called before textual declaration",
+      "code": "export function computeFact(n: number): number {\n  return factorial(n);\n}\nfunction factorial(k: number): number {\n  return k <= 1 ? 1 : k * factorial(k - 1);\n}"
+    },
+    {
+      "id": "clean-13",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Multi-hop helper chain from exported entrypoint",
+      "code": "function stepOne(a: number): number { return a + 1; }\nfunction stepTwo(b: number): number { return stepOne(b) * 2; }\nexport function pipeline(input: number): number {\n  const result = stepTwo(input);\n  return result;\n}"
+    },
+    {
+      "id": "clean-14",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Re-export declaration referencing external module",
+      "code": "export { verifyToken } from './auth';\nexport const version = '4.0.0';"
+    },
+    {
+      "id": "clean-15",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Aliased export specifier export { internal as publicApi }",
+      "code": "function internalCompute(x: number): number {\n  return x * 10;\n}\nexport { internalCompute as publicApi };"
+    },
+    {
+      "id": "clean-16",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Default export identifier binding",
+      "code": "function buildService(): { active: boolean } {\n  return { active: true };\n}\nexport default buildService;"
+    },
+    {
+      "id": "clean-17",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Class inheritance hierarchy with super",
+      "code": "class BaseWorker {\n  greet(name: string): string { return name; }\n}\nexport class SwarmWorker extends BaseWorker {\n  run(name: string): string { return super.greet(name); }\n}"
+    },
+    {
+      "id": "clean-18",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Class with getter, setter, and internal state",
+      "code": "export class Counter {\n  private count: number = 0;\n  get value(): number { return this.count; }\n  set value(v: number) { this.count = v; }\n}"
+    },
+    {
+      "id": "clean-19",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Enum declaration used inside exported switch function",
+      "code": "export enum Mode { Fast, Safe }\nexport function describeMode(m: Mode): string {\n  switch (m) {\n    case Mode.Fast: return 'fast';\n    default: return 'safe';\n  }\n}"
+    },
+    {
+      "id": "clean-20",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Shorthand object property return values",
+      "code": "export function makeUser(id: string): { id: string; ok: boolean } {\n  const ok = id.length > 0;\n  return { id, ok };\n}"
+    },
+    {
+      "id": "clean-21",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "TypeScript typeof type query annotation",
+      "code": "const defaultCfg = { retries: 3, timeout: 5000 };\ntype AppCfg = typeof defaultCfg;\nexport function getDefaultConfig(): AppCfg {\n  return defaultCfg;\n}"
+    },
+    {
+      "id": "clean-22",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Block-scoped variable shadowing across if/else branches",
+      "code": "export function formatStatus(ok: boolean): string {\n  if (ok) {\n    const msg = 'verified';\n    return msg;\n  } else {\n    const msg = 'failed';\n    return msg;\n  }\n}"
+    },
+    {
+      "id": "clean-23",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Bounded while(true) loop with explicit break termination guard",
+      "code": "export function scanUntil(limit: number): number {\n  let n = 0;\n  while (true) {\n    if (n >= limit) { break; }\n    n += 1;\n  }\n  return n;\n}"
+    },
+    {
+      "id": "clean-24",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Bounded for(;;) loop with return termination guard",
+      "code": "export function findFirstZero(arr: number[]): number {\n  let idx = 0;\n  for (;;) {\n    if (idx >= arr.length) { return -1; }\n    if (arr[idx] === 0) { return idx; }\n    idx++;\n  }\n}"
+    },
+    {
+      "id": "clean-25",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Guarded division with zero-check precondition",
+      "code": "export function safeDivide(a: number, b: number): number {\n  if (b === 0) { return 0; }\n  return a / b;\n}"
+    },
+    {
+      "id": "clean-26",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Floating point division by 0.5 literal (not zero)",
+      "code": "export function doubleViaHalf(x: number): number {\n  return x / 0.5;\n}"
+    },
+    {
+      "id": "clean-27",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Intentionally ignored underscore-prefixed parameters and catch var",
+      "code": "export function indices(items: string[]): number[] {\n  try {\n    return items.map((_item, idx) => idx);\n  } catch (_err) {\n    return [];\n  }\n}"
+    },
+    {
+      "id": "clean-28",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Labeled nested loop with labeled break",
+      "code": "export function findMatch(grid: number[][], target: number): boolean {\n  let found = false;\n  outer: for (const row of grid) {\n    for (const cell of row) {\n      if (cell === target) { found = true; break outer; }\n    }\n  }\n  return found;\n}"
+    },
+    {
+      "id": "clean-29",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Optional chaining and nullish coalescing",
+      "code": "export function getUserLabel(user?: { profile?: { name?: string } }): string {\n  return user?.profile?.name ?? 'guest';\n}"
+    },
+    {
+      "id": "clean-30",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Promise chain with then and catch handlers",
+      "code": "export function resolveText(val: string): Promise<string> {\n  return Promise.resolve(val)\n    .then(v => v.trim())\n    .catch(() => '');\n}"
+    },
+    {
+      "id": "clean-31",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Map insertion flowing to return",
+      "code": "export function buildIndex(key: string, val: number): Map<string, number> {\n  const cache = new Map<string, number>();\n  cache.set(key, val);\n  return cache;\n}"
+    },
+    {
+      "id": "clean-32",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Array push inside loop flowing to return",
+      "code": "export function doubleAll(arr: number[]): number[] {\n  const out: number[] = [];\n  for (const x of arr) {\n    out.push(x * 2);\n  }\n  return out;\n}"
+    },
+    {
+      "id": "clean-33",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Rest parameter and spread operator in object merge",
+      "code": "export function mergeConfigs(base: Record<string, number>, ...rest: Record<string, number>[]): Record<string, number> {\n  return Object.assign({}, base, ...rest);\n}"
+    },
+    {
+      "id": "clean-34",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Curried arrow functions exported at module level",
+      "code": "export const multiplyBy = (factor: number) => (value: number): number => factor * value;"
+    },
+    {
+      "id": "clean-35",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Named function expression self-recursion",
+      "code": "export const tri = function step(n: number): number {\n  return n <= 0 ? 0 : n + step(n - 1);\n};"
+    },
+    {
+      "id": "clean-36",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Control-dependency condition variable governing return value",
+      "code": "export function selectValue(flag: boolean): string {\n  const active = 'enabled';\n  if (flag) {\n    return active;\n  }\n  return 'disabled';\n}"
+    },
+    {
+      "id": "clean-37",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "CommonJS module.exports terminal binding",
+      "code": "function initEngine(): number {\n  const seed = 42;\n  return seed;\n}\nmodule.exports = { initEngine };"
+    },
+    {
+      "id": "clean-38",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Script entrypoint invoking declared helper and console.log",
+      "code": "function formatMsg(name: string): string {\n  return `Hello ${name}`;\n}\nconst output = formatMsg('TAP');\nconsole.log(output);"
+    },
+    {
+      "id": "clean-39",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Standalone unexported utility snippet",
+      "code": "function normalizeText(s: string): string {\n  const trimmed = s.trim();\n  return trimmed;\n}"
+    },
+    {
+      "id": "clean-40",
+      "category": "clean_valid",
+      "expectedDefect": false,
+      "expectedVerdict": "Verified",
+      "description": "Comments and strings containing decoy keywords should not false-positive",
+      "code": "// Example comment mentioning eval(x) and while(true) and / 0\nconst docNote = \"const deadVar = eval('1 / 0')\";\nexport function getDocNote(): string {\n  return docNote;\n}"
+    },
+
+    {
+      "id": "phys-01",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Hallucinated undeclared API function invocation",
+      "code": "export function getUserProfile(id: string) {\n  return fetchVerifiedRemoteProfile(id);\n}"
+    },
+    {
+      "id": "phys-02",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Missing import serializer referenced inside return",
+      "code": "export function sendReport(data: object): string {\n  return serializePayload(data);\n}"
+    },
+    {
+      "id": "phys-03",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Block-scoped variable leaked outside if-block boundary",
+      "code": "export function computeFlag(ok: boolean): number {\n  if (ok) {\n    const innerValue = 10;\n  }\n  return innerValue;\n}"
+    },
+    {
+      "id": "phys-04",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Hallucinated symbol embedded inside template literal",
+      "code": "export function buildHeader(): string {\n  return `Bearer ${hallucinatedAuthSecret}`;\n}"
+    },
+    {
+      "id": "phys-05",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Identifier typo breaking precursor resolution",
+      "code": "function loadSettings(): number { return 8080; }\nexport function getPort(): number {\n  return loadSettngs();\n}"
+    },
+    {
+      "id": "phys-06",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Undeclared transformer called inside nested array callback",
+      "code": "export function processItems(items: string[]): string[] {\n  return items.map(item => normalizeGhostSymbol(item));\n}"
+    },
+    {
+      "id": "phys-07",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Undeclared default fallback identifier inside destructuring",
+      "code": "export function getRole(user: { role?: string }): string {\n  const { role = missingDefaultRole } = user;\n  return role;\n}"
+    },
+    {
+      "id": "phys-08",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Hallucinated custom exception class thrown",
+      "code": "export function validateInput(x: number): number {\n  if (x < 0) { throw new UnimportedValidationError('bad'); }\n  return x;\n}"
+    },
+    {
+      "id": "phys-09",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Undeclared branch variable inside ternary expression",
+      "code": "export function pickScope(isAdmin: boolean): string {\n  const adminScope = 'all';\n  return isAdmin ? adminScope : ghostGuestScope;\n}"
+    },
+    {
+      "id": "phys-10",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Undeclared error object thrown directly",
+      "code": "export function failFast(): never {\n  throw undeclaredFatalError;\n}"
+    },
+    {
+      "id": "phys-11",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Hallucinated base class in extends heritage clause",
+      "code": "export class SessionController extends HallucinatedBaseController {\n  start(): boolean { return true; }\n}"
+    },
+    {
+      "id": "phys-12",
+      "category": "physics_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "PhysicsViolation",
+      "description": "Ungrounded metric logged at top level",
+      "code": "const active = true;\nconsole.log(active, phantomLatencyMetric);"
+    },
+
+    {
+      "id": "exig-01",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Classic single unused local variable declaration",
+      "code": "export function addOne(x: number): number {\n  const unusedOffset = 99;\n  return x + 1;\n}"
+    },
+    {
+      "id": "exig-02",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Mutually recursive dead helper cycle (deadEven <-> deadOdd) unreachable from export",
+      "code": "function deadEven(n: number): boolean { return n === 0 ? true : deadOdd(n - 1); }\nfunction deadOdd(n: number): boolean { return n === 0 ? false : deadEven(n - 1); }\nexport function isReady(): boolean { return true; }"
+    },
+    {
+      "id": "exig-03",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Transitive 2-hop disconnected dead subgraph (step1 -> step2 never reaching terminal)",
+      "code": "export function runCalc(x: number): number {\n  const step1 = x * 2;\n  const step2 = step1 + 10;\n  return x;\n}"
+    },
+    {
+      "id": "exig-04",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Transitive 3-hop disconnected dead subgraph (p1 -> p2 -> p3)",
+      "code": "export function constantReply(seed: number): number {\n  const p1 = seed + 1;\n  const p2 = p1 * 3;\n  const p3 = p2 - 5;\n  return seed;\n}"
+    },
+    {
+      "id": "exig-05",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Unexported dead helper function alongside exported entrypoint",
+      "code": "function deadHelper(n: number): number {\n  return n * 2;\n}\nexport function main(n: number): number {\n  return n + 1;\n}"
+    },
+    {
+      "id": "exig-06",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Transitive disconnected dead helper cluster (deadA calls deadB, neither reachable from export)",
+      "code": "function deadLeaf(x: number): number { return x + 1; }\nfunction deadMid(y: number): number { return deadLeaf(y) * 2; }\nexport function liveEntry(v: number): number { return v; }"
+    },
+    {
+      "id": "exig-07",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Module-level unreferenced constant next to exported API",
+      "code": "const deadSecretKey = 'unused';\nexport function ping(): string {\n  return 'pong';\n}"
+    },
+    {
+      "id": "exig-08",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Transitive dead array mutation never flowing to return",
+      "code": "export function fixedResult(): number {\n  const orphanArr: number[] = [];\n  const item = 42;\n  orphanArr.push(item);\n  return 100;\n}"
+    },
+    {
+      "id": "exig-09",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Unused runtime named import declaration",
+      "code": "import { unusedHelper } from './utils';\nexport function ok(): boolean {\n  return true;\n}"
+    },
+    {
+      "id": "exig-10",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Dead accumulator mutated inside conditional never returned",
+      "code": "export function choose(flag: boolean): number {\n  let orphanAcc = 0;\n  if (flag) {\n    orphanAcc += 1;\n  }\n  return flag ? 1 : 0;\n}"
+    },
+    {
+      "id": "exig-11",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Dead local arrow function inside exported function",
+      "code": "export function upper(value: string): string {\n  const unusedTrim = (s: string) => s.trim();\n  return value;\n}"
+    },
+    {
+      "id": "exig-12",
+      "category": "exigenesis_anomaly",
+      "expectedDefect": true,
+      "expectedVerdict": "AnomalyFlagged",
+      "description": "Unused unexported enum declaration",
+      "code": "enum UnusedState { Idle, Busy }\nexport const serviceReady = true;"
+    },
+
+    {
+      "id": "type-01",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Number annotation initialized with string literal",
+      "code": "export const port: number = '8080';"
+    },
+    {
+      "id": "type-02",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "String annotation initialized with boolean literal",
+      "code": "export const label: string = false;"
+    },
+    {
+      "id": "type-03",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Boolean annotation initialized with numeric literal",
+      "code": "export const enabled: boolean = 1;"
+    },
+    {
+      "id": "type-04",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Function returning string literal against numeric return type",
+      "code": "export function sum(): number {\n  return '42';\n}"
+    },
+    {
+      "id": "type-05",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Function returning numeric literal against string return type",
+      "code": "export function getTag(): string {\n  return 100;\n}"
+    },
+    {
+      "id": "type-06",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Semantic TypeChecker: string passed to numeric parameter",
+      "code": "function doubleNum(n: number): number { return n * 2; }\nexport const res = doubleNum('5');"
+    },
+    {
+      "id": "type-07",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Semantic TypeChecker: wrong argument count in function call",
+      "code": "function pair(a: number, b: number): number { return a + b; }\nexport const p = pair(1);"
+    },
+    {
+      "id": "type-08",
+      "category": "type_mismatch",
+      "expectedDefect": true,
+      "expectedVerdict": "TypeMismatch",
+      "description": "Semantic TypeChecker: arithmetic operator applied to number and boolean",
+      "code": "export function badAdd(n: number, b: boolean): number {\n  return n + b;\n}"
+    },
+
+    {
+      "id": "contract-01",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Unbounded while(true) loop missing termination break/return/throw",
+      "code": "export function spinForever(count: number): number {\n  while (true) {\n    count += 1;\n  }\n  return count;\n}"
+    },
+    {
+      "id": "contract-02",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Unbounded for(;;) loop missing termination guard",
+      "code": "export function endlessLoop(seed: number): number {\n  for (;;) {\n    seed += 1;\n  }\n  return seed;\n}"
+    },
+    {
+      "id": "contract-03",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Non-terminating polling loop inside exported worker",
+      "code": "export function pollQueue(tick: number): void {\n  while (true) {\n    console.log(tick);\n  }\n}"
+    },
+    {
+      "id": "contract-04",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Forbidden dynamic eval() code execution",
+      "code": "export function runDynamic(expr: string): string {\n  return String(eval(expr));\n}"
+    },
+    {
+      "id": "contract-05",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Forbidden new Function() dynamic compilation",
+      "code": "export function buildFn(body: string): Function {\n  return new Function('x', body);\n}"
+    },
+    {
+      "id": "contract-06",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Literal division by zero in arithmetic computation",
+      "code": "export function badRatio(total: number): number {\n  return total / 0;\n}"
+    },
+    {
+      "id": "contract-07",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Forbidden eval() inside error recovery path",
+      "code": "export function fallback(code: string): unknown {\n  try {\n    return JSON.parse(code);\n  } catch {\n    return eval(code);\n  }\n}"
+    },
+    {
+      "id": "contract-08",
+      "category": "contract_violation",
+      "expectedDefect": true,
+      "expectedVerdict": "ContractViolation",
+      "description": "Constant division by zero expression",
+      "code": "export function infiniteFraction(): number {\n  const x = 10 / 0;\n  return x;\n}"
+    }
+  ]
+}

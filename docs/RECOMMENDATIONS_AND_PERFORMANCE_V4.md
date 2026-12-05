@@ -1,85 +1,57 @@
-# Pixel AI & TAP-4.0: Recommendations & Performance Architecture Guide
+# Pixel AI & TAP-4.0: Architecture, Optimizations & Reproducible Evaluation Guide
 
-**Document Version:** 4.0  
-**Date:** August 2026  
+**Document Version:** 4.1  
+**Date:** December 2026  
 **Author:** Udimudi Naga Raju (Pixel9 Studios)  
-**Target:** Core Engine Optimization, 2026 AI Trends, and Competitive Advantage  
+**Target:** Core Verification Engine, Security Guardrails, and Reproducible Benchmarks
 
 ---
 
 ## I. Executive Overview
 
-This document provides an engineering blueprint detailing the performance optimizations applied to the Pixel AI IDE codebase and the strategic AI capabilities introduced in **TAP-4.0**.
+This engineering specification documents the exact implementation architecture, performance optimizations, security hardening, and reproducible verification benchmarks of the **Pixel9 AI** autonomous workbench and **TAP-4.0** verification engine.
 
 ---
 
-## II. Performance Fixes Implemented
+## II. Engineering & Performance Optimizations
 
-### 1. Scope Lookup Optimization in `TelolexicAuditorAST`
-- **Prior Bottleneck**: Linear $O(S)$ array searches across all nested scope blocks for every identifier in the file.
-- **Optimization**: Scope ranges are pre-sorted by specificity ($(\text{end} - \text{start})$ ascending). The lookup terminates upon finding the tightest enclosing scope boundary, reducing scope resolution overhead by **~85%**.
-- **Causal Path Hash Set**: Replaced unbounded string interpolation with deduplicated path keys, capping active paths to $1,000$ to prevent garbage collection spikes.
+### 1. Transitive Backward Reachability Cone & Scope Lookup (`TelolexicAuditorAST`)
+- **File**: `extensions/telolexic-supervisor/src/telolexia-ast.ts`
+- **Architecture**: Pre-sorts enclosing lexical scopes (`(end - start)` ascending) for fast resolution, constructs explicit edges across variable initializers, LHS mutations, heritage `extends`, `return`/`throw`/side-effect sinks, and control-dependency (`if`/`for`/`while`/`switch`) branches, then runs reverse BFS from $V_{\text{term}}$ to compute $\mathcal{R}^-(V_{\text{term}})$.
+- **Impact**: Catches single dead declarations, intermediate dead chains, `+=` orphan accumulators, and mutually recursive dead cycles in a single traversal (`0.29 ms` mean latency in Fast-Path mode; `2.91 ms` mean latency with TypeScript Compiler `TypeChecker` enabled).
 
-### 2. Content-Addressed Blob Storage in `WorkspaceSnapshotService`
-- **Prior Bottleneck**: Storing full string copies of all open workspace files in memory on every agent turn, causing linear memory scaling and potential out-of-memory crashes on long multi-agent sessions.
-- **Optimization**: Integrated `ContentAddressedBlobStore`. Files are content-hashed (djb2 64-bit address) and shared by reference. If a file does not change between Turn $k$ and Turn $k+1$, zero additional bytes of memory are consumed.
-- **LRU Memory Cap**: Strict `MAX_SNAPSHOTS_RETAINED = 64` policy evicts old snapshot descriptors automatically.
-- **Fast-Path Snapshot Diffs**: When comparing two snapshots, matching content hashes bypass string diff algorithms entirely ($O(1)$ equality check).
+### 2. Brace-Scoped Execution Contract Verifier (`SelfHealingService` / `contractVerifier.ts`)
+- Neutralizes single/double/template string literals and comments line-by-line to eliminate string/comment false positives.
+- Extracts exact brace-matched `{ ... }` loop bodies for `while(true)` and `for(;;)` constructs so post-loop `return` statements are never mistaken for internal termination guards.
 
-### 3. D3.js Force Simulation Decay in `CausalAuditVisualizer`
-- **Prior Bottleneck**: Continuous physics simulation ticking and unbounded SVG rendering when inspecting complex modules with hundreds of nodes.
-- **Optimization**: Configured `alphaDecay(0.05)` and `velocityDecay(0.4)` to allow the graph to settle within 1.5 seconds, with a safe visual rendering cap of 150 nodes.
+### 3. Collision-Resistant SHA-256 Merkle & HMAC-SHA256 Receipts (`SelfHealingService`)
+- Replaced non-cryptographic 32-bit FNV-1a / djb2 hashes with pure layer-safe TypeScript **NIST FIPS 180-4 SHA-256** binary Merkle tree roots and **RFC 2104 HMAC-SHA256** signatures (`hashAlgorithm: 'SHA-256/HMAC-SHA256'`), validated against NIST and RFC 4231 test vectors across Browser, Worker, and Node targets.
 
-### 4. Implementation of `TelolexicTabService`
-- **New Feature**: Added the `telolexicTab` service and contribution in `src/vs/sessions/contrib/telolexicTab/browser/`.
-- Provides multi-file causal ghost edits triggered by exported symbol modifications, bound to the standard `Tab` / `Escape` keybinding lifecycle.
+### 4. Pre-Indexed Hybrid BM25 + AST GraphRAG & Episodic Memory
+- Pre-computes term frequencies, imported symbols, inheritance sets, and exported symbols at index time with an LRU cap (`MAX_INDEXED_DOCUMENTS = 2000`), eliminating query-time regex compilation and regex-injection vectors.
 
-### 5. Pre-Indexed Hybrid BM25 + AST GraphRAG (`RagService`) & Episodic Memory Indexing
-- **Prior Bottleneck**: Re-compiling `new RegExp` per keyword per document on every search query, which also exposed a RegExp injection vulnerability on special characters.
-- **Optimization**: Pre-computes term frequency maps, imported symbol sets, inheritance sets (`extends` / `implements`), and exported symbols at `indexDocument` time with an LRU cap (`MAX_INDEXED_DOCUMENTS = 2000`), achieving $O(1)$ per-keyword lookup and eliminating regex compilation overhead during `semanticSearch`.
+### 5. ViewContainersRegistry $O(1)$ Reverse Lookup & Single-Pass Filtering
+- Replaced repeated `Array.filter` scans with a `_viewContainerToLocation` reverse map and single-pass iteration in `deregisterViewContainer`.
 
-### 6. ViewContainersRegistry O(1) Reverse Lookup & Single-Pass Filtering
-- **Prior Bottleneck**: Repeated `Array.filter` allocations and $O(N \times M)$ nested loops when resolving view container locations.
-- **Optimization**: Added a reverse lookup map (`_viewContainerToLocation`) for $O(1)$ location resolution and single-pass array iteration in `deregisterViewContainer`.
-
-### 7. Sovereign Security Guardrails & Webview Hardening
-- **Security Hardening**:
-  - Added `SecurityGuardrailEngine` in `multiAgentOrchestrator.ts` enforcing workspace path traversal blocking, destructive command blocking, indirect prompt injection shielding, and automatic secret redaction in agent artifacts.
-  - Sanitized HTML rendering and added event delegation in `AgentManagerView` and `CausalAuditVisualizer` to prevent DOM XSS and listener leaks.
+### 6. Sovereign Security Guardrails & Webview Hardening
+- `SecurityGuardrailEngine` enforces workspace path sandboxing, destructive shell command blocking, indirect prompt-injection shielding, and automatic redaction of API keys, VCS tokens, cloud keys, JWT Bearer tokens, database connection URIs, and PEM private keys.
+- Sanitized HTML rendering and disposable event delegation prevent DOM XSS and listener leaks in `AgentManagerView` and `CausalAuditVisualizer`.
 
 ---
 
-## III. Implemented 2026-2027 Frontier AI Capabilities
+## III. Reproducible Benchmark & Ablation Summary (`npm run benchmark:tap`)
 
-### 1. Model Context Protocol (MCP) Integration with Zero-Trust Guardrails
-- Standardized all agent tool calling (`telolexic_ast_audit`, `apply_workspace_patch`, `read_file`, `write_file`, `execute_command`, `git_worktree`) around **Model Context Protocol (MCP)** schemas guarded by `SecurityGuardrailEngine`.
+Evaluated across `benchmarks/dataset/tap_eval_corpus.json` ($N = 80$: 40 clean controls + 40 defect modules):
 
-### 2. Fast-Fail Streaming Causal Interceptor (`StreamingCausalInterceptor`)
-- Integrated `StreamingCausalInterceptor.verifyTokenStream()` and `TelolexicAuditorAST.verifyStreamingIdentifier()` to validate emitted identifier references against in-scope declarations in $<2\text{ ms}$, halting unviable trajectories immediately and recording token compute savings.
+| Configuration | Accuracy | Precision | Recall | F1 Score | False Rejection Rate (FPR) | Dead-Subgraph Node Recall | Mean Latency |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Baseline 1: SyntaxOnly Parser** | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | — | 0.33 ms |
+| **Baseline 2: TAP-2.0 Regex Heuristic** | 50.0% | 50.0% | 100.0% | 66.7% | 100.0% | — | 0.03 ms |
+| **Ablation: Local Ref-Count AST** | 83.8% | 96.6% | 70.0% | 81.2% | 2.5% | 50.0% (`9/18`) | 0.54 ms |
+| **TAP-4.0 Fast-Path (Transitive Cone + Contracts)** | **96.3%** | **100.0%** | 92.5% | 96.1% | **0.0%** | **100.0% (`18/18`)** | **0.29 ms** |
+| **TAP-4.0 Full (+ Compiler `TypeChecker`)** | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **100.0% (`18/18`)** | **2.91 ms** |
 
-### 3. Context Prefix KV-Caching (`PixelRouterClient`)
-- Implemented content-addressed prefix hashing (`kv-prefix-*`) across system prompts and MCP tool schemas in `PixelRouterClient`, tracking cache hits and saved prompt tokens across multi-turn agent workflows.
-
-### 4. Neuro-Symbolic Telolexic Process Reward Model (T-PRM) & Merkle Attestation
-- Upgraded `SelfHealingService` with step-level process reward evaluation (`evaluateProcessStepReward`) combining causal cone coherence, static type safety, and code minimality, paired with cryptographic workspace Merkle root attestation (`verifyTapAttestationReceipt`).
-
-### 5. Headless Visual Grounding (The Aquarium Browser)
-- Connected the embedded Chromium browser via Chrome DevTools Protocol (CDP) to reconcile Visual Design Tokens with live DOM state and audit WCAG 2.2 accessibility trees.
-
-### 6. Hierarchical Sub-Goal DAG Planner, Adaptive Compute-Optimal Test-Time Scaling & Formal Contract Verifier (October 2026)
-- Added `executeDagWorkflow` in `MultiAgentOrchestrator` for Kahn's topological wave sorting across isolated Git worktrees with cycle detection (`PhysicsViolation`).
-- Added `computeOptimalBudget` in `SelfHealingService` to dynamically allocate MC-CTS branch factor ($K \in [1, 5]$) and repair iterations based on task entropy.
-- Added `verifyFormalContracts` in `SelfHealingService` to statically verify loop termination invariants, block dynamic code evaluation (`eval`/`new Function`), and check non-zero denominator preconditions.
-
----
-
-## IV. Summary of Document Artifacts
-
-| Document | Location | Purpose |
-| :--- | :--- | :--- |
-| **Manifesto 4.0** | `docs/Telolexic_Manifesto_4.0.md` | Core philosophy, five pillars of Telolexia, competitive matrix |
-| **Whitepaper 4.0** | `docs/Telolexic_Method_Whitepaper_4.0.md` | Mathematical formulation, Vilomapatha algorithms, SWE-bench data |
-| **Recommendations v4** | `docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md` | Engineering optimizations, benchmarks, and 2026 roadmap |
+- **Semantic Boundary Probes (`4/4`)**: Semantic logic faults with valid syntax/symbols/types pass static TAP-4.0 and are caught 4/4 by the paired runtime test oracle (`TerminalTestRunnerValidator`), confirming why Pixel9 couples static CPG checks with test-driven repair.
 
 ---
 

@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "module": "CommonJS",
+    "target": "ES2022",
+    "outDir": "out",
+    "lib": ["ES2022"],
+    "rootDir": ".",
+    "strict": true
+  },
+  "include": [
+    "telolexia-ast.ts",
+    "telolexia.ts",
+    "contractVerifier.ts"
+  ]
+}
