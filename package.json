@@ -9,7 +9,11 @@
   "scripts": {
     "build": "tsc -p reference-verifier/tsconfig.json",
     "benchmark": "npm run build && node benchmarks/tap_benchmark.mjs",
-    "test": "npm run benchmark",
+    "benchmark:multifile": "npm run build && node benchmarks/multifile_benchmark.mjs",
+    "test:mcp": "npm run build && node mcp-server/test_mcp.mjs",
+    "tap:audit": "node mcp-server/cli.mjs audit",
+    "mcp:tap": "node mcp-server/server.mjs",
+    "test": "npm run benchmark && npm run benchmark:multifile && npm run test:mcp",
     "eval:live": "npm run build && node benchmarks/live_llm_eval.mjs"
   },
   "dependencies": {

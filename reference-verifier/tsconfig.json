@@ -10,6 +10,8 @@
   "include": [
     "telolexia-ast.ts",
     "telolexia.ts",
-    "contractVerifier.ts"
+    "contractVerifier.ts",
+    "projectAuditor.ts",
+    "pythonAuditor.ts"
   ]
 }

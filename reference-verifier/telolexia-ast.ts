@@ -899,20 +899,34 @@ export class TelolexicAuditorAST {
 	 */
 	private resolveDependencies(): void {
 		const identifierVisitor = (node: ts.Node) => {
-			if (ts.isIdentifier(node) && this.isReferenceIdentifier(node)) {
+			if (ts.isIdentifier(node) && !this.isSyntaxNonReference(node)) {
 				const name = node.text;
 				const pos = node.getStart(this.sourceFile);
 				const scope = this.findScopeForPosition(pos) || this.globalScope;
 
-				if (!RUNTIME_GLOBALS.has(name) && !this.isKnownTypeName(name, scope)) {
-					const { line, character } = this.sourceFile.getLineAndCharacterOfPosition(pos);
+				if (!this.isInTypePosition(node)) {
+					if (!RUNTIME_GLOBALS.has(name) && !this.isKnownTypeName(name, scope)) {
+						const { line, character } = this.sourceFile.getLineAndCharacterOfPosition(pos);
+						const binding = this.resolveIdentifier(name, scope);
+						if (binding) {
+							binding.usedAt.push({ line, column: character });
+							this.buildCausalPath(binding, scope);
+							this.addPrecursorEdgesForReference(node, binding, scope);
+						} else {
+							this.unresolvedDependencies.add(name);
+						}
+					}
+				} else {
 					const binding = this.resolveIdentifier(name, scope);
-					if (binding) {
+					if (binding && binding.kind === 'import') {
+						const { line, character } = this.sourceFile.getLineAndCharacterOfPosition(pos);
 						binding.usedAt.push({ line, column: character });
-						this.buildCausalPath(binding, scope);
-						this.addPrecursorEdgesForReference(node, binding, scope);
-					} else {
-						this.unresolvedDependencies.add(name);
+						binding.isTypeOnly = true;
+						const owner = this.findOwnerBinding(scope);
+						if (owner?.id && binding.id && owner.id !== binding.id) {
+							this.incomingEdges.get(owner.id)!.add(binding.id);
+							this.recordCausalPath(binding, owner);
+						}
 					}
 				}
 			}
@@ -947,53 +961,53 @@ export class TelolexicAuditorAST {
 		return this.globalScope;
 	}
 
-	private isReferenceIdentifier(node: ts.Identifier): boolean {
+	private isSyntaxNonReference(node: ts.Identifier): boolean {
 		const parent = node.parent;
-		if (!parent) return false;
+		if (!parent) return true;
 
 		if ((ts.isVariableDeclaration(parent) || ts.isParameter(parent) || ts.isFunctionDeclaration(parent) ||
 			ts.isFunctionExpression(parent) || ts.isClassDeclaration(parent) || ts.isInterfaceDeclaration(parent) ||
 			ts.isTypeAliasDeclaration(parent) || ts.isEnumDeclaration(parent) || ts.isTypeParameterDeclaration(parent)) &&
 			parent.name === node) {
-			return false;
+			return true;
 		}
 
 		// Method / property declaration names & enum member names
 		if ((ts.isMethodDeclaration(parent) || ts.isPropertyDeclaration(parent) || ts.isPropertySignature(parent) ||
 			ts.isMethodSignature(parent) || ts.isGetAccessorDeclaration(parent) || ts.isSetAccessorDeclaration(parent) ||
 			ts.isEnumMember(parent)) && parent.name === node) {
-			return false;
+			return true;
 		}
 
 		// Object destructuring property key: const { propKey: localVar } = obj -> 'propKey' is a key name
 		if (ts.isBindingElement(parent)) {
 			if (parent.propertyName === node || parent.name === node) {
-				return false;
+				return true;
 			}
 		}
 
 		if (ts.isImportSpecifier(parent) || ts.isImportClause(parent) || ts.isNamespaceImport(parent)) {
-			return false;
+			return true;
 		}
 		if (ts.isExportSpecifier(parent)) {
 			// Re-exports `export { x } from './mod'` reference external module exports, not local bindings
 			if (ts.isNamedExports(parent.parent) && ts.isExportDeclaration(parent.parent.parent) && parent.parent.parent.moduleSpecifier) {
-				return false;
+				return true;
 			}
 			// In `export { local as alias }`, propertyName is the local identifier; in `export { local }`, name is.
-			return parent.propertyName ? parent.propertyName === node : parent.name === node;
+			return !(parent.propertyName ? parent.propertyName === node : parent.name === node);
 		}
 		if (ts.isPropertyAccessExpression(parent) && parent.name === node) {
-			return false;
+			return true;
 		}
 		if (ts.isPropertyAssignment(parent) && parent.name === node) {
-			return false;
+			return true;
 		}
 		if ((ts.isLabeledStatement(parent) || ts.isBreakStatement(parent) || ts.isContinueStatement(parent)) && parent.label === node) {
-			return false;
+			return true;
 		}
 
-		return !this.isInTypePosition(node);
+		return false;
 	}
 
 	private isInTypePosition(node: ts.Node): boolean {

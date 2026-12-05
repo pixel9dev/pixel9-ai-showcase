@@ -21,7 +21,7 @@
   <meta property="twitter:card" content="summary_large_image">
   <meta property="twitter:url" content="https://pixel9dev.github.io/pixel9-ai-showcase/">
   <meta property="twitter:title" content="Pixel9 AI: Reproducible TAP-4.0 Verification Engine">
-  <meta property="twitter:description" content="100.0% Precision & 0.0% False-Rejection Rate on open 80-module TS/JS benchmark suite (0.29ms Fast-Path, 2.91ms Full TypeChecker). Open MIT reference verifier included.">
+  <meta property="twitter:description" content="100.0% Precision & 0.0% FPR on 80-module TS/JS benchmark, 100.0% multi-file project verification, 65.8% backward-slice token reduction, 100.0% Python contract suite, plus model-agnostic MCP server & CLI.">
   <meta property="twitter:image" content="https://raw.githubusercontent.com/pixel9dev/pixel9-ai-showcase/main/docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg">
 
   <link rel="llms-txt" href="llms.txt">
@@ -234,26 +234,42 @@
         <tbody>
           <tr>
             <td><strong>Baseline 1: SyntaxOnly Parser</strong></td>
-            <td>50.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>&mdash;</td><td>0.33 / 1.07 ms</td>
+            <td>50.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>0.0%</td><td>&mdash;</td><td>0.24 / 0.67 ms</td>
           </tr>
           <tr>
             <td><strong>Baseline 2: TAP-2.0 Regex Heuristic</strong></td>
-            <td>50.0%</td><td>50.0%</td><td>100.0%</td><td>66.7%</td><td>100.0%</td><td>&mdash;</td><td>0.03 / 0.09 ms</td>
+            <td>50.0%</td><td>50.0%</td><td>100.0%</td><td>66.7%</td><td>100.0%</td><td>&mdash;</td><td>0.02 / 0.03 ms</td>
           </tr>
           <tr>
             <td><strong>Ablation: Local Ref-Count AST</strong></td>
-            <td>83.8%</td><td>96.6%</td><td>70.0%</td><td>81.2%</td><td>2.5%</td><td>50.0% (9/18)</td><td>0.54 / 1.69 ms</td>
+            <td>83.8%</td><td>96.6%</td><td>70.0%</td><td>81.2%</td><td>2.5%</td><td>50.0% (9/18)</td><td>0.40 / 1.25 ms</td>
           </tr>
           <tr>
             <td class="highlight-cell">TAP-4.0 Fast-Path (Transitive Cone + Contracts)</td>
-            <td class="highlight-cell">96.3%</td><td class="highlight-cell">100.0%</td><td>92.5%</td><td>96.1%</td><td class="highlight-cell">0.0%</td><td class="highlight-cell">100.0% (18/18)</td><td class="highlight-cell">0.29 / 0.60 ms</td>
+            <td class="highlight-cell">96.3%</td><td class="highlight-cell">100.0%</td><td>92.5%</td><td>96.1%</td><td class="highlight-cell">0.0%</td><td class="highlight-cell">100.0% (18/18)</td><td class="highlight-cell">0.22 / 0.41 ms</td>
           </tr>
           <tr>
             <td class="highlight-cell">TAP-4.0 Full (+ TypeScript TypeChecker)</td>
-            <td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">0.0%</td><td class="highlight-cell">100.0% (18/18)</td><td>2.91 / 6.48 ms</td>
+            <td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">100.0%</td><td class="highlight-cell">0.0%</td><td class="highlight-cell">100.0% (18/18)</td><td>2.60 / 6.11 ms</td>
           </tr>
         </tbody>
       </table>
+    </div>
+
+    <h2 class="section-title">Multi-File Auditing, Backward Program Slicing, Python &amp; MCP Server</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Multi-File Project Auditor (12 Cases)</h3>
+        <p><code>TelolexicProjectAuditor</code> builds a cross-module TypeScript program resolving missing exports and parameter type contracts across files: <strong>100.0%</strong> accuracy vs. <strong>58.3%</strong> for single-file analysis alone.</p>
+      </div>
+      <div class="card">
+        <h3>Backward Context Slicer (65.8% Fewer Tokens)</h3>
+        <p><code>extractBackwardSlice</code> extracts only declarations causally reachable from a target entrypoint symbol (<strong>450 &rarr; 154</strong> estimated tokens, 9 irrelevant symbols pruned).</p>
+      </div>
+      <div class="card">
+        <h3>Python &amp; Model-Agnostic MCP / CLI</h3>
+        <p>Zero-dependency Python AST/contract auditor achieves <strong>100.0%</strong> (8/8) accuracy. Standalone stdio MCP server (<a href="mcp-server/server.mjs" style="color:var(--accent);">server.mjs</a>) and <a href="mcp-server/cli.mjs" style="color:var(--accent);">tap-audit CLI</a> work with any coding workflow.</p>
+      </div>
     </div>
 
     <h2 class="section-title">Honest Two-Tier Soundness Boundary</h2>

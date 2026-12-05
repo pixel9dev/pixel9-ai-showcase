@@ -21,34 +21,46 @@
 
 ## Independent Verification & Reproducible Quick Start
 
-This repository contains the **MIT-licensed open-source TAP-4.0 reference verifier**, an **annotated 80-module TypeScript/JavaScript evaluation corpus**, baseline & ablation implementations, and an executable live-inference evaluation harness so any researcher, auditor, or engineering team can independently verify every metric:
+This repository contains the **MIT-licensed open-source TAP-4.0 reference verifier** (single-file AST/CPG, multi-file `TelolexicProjectAuditor` + backward program slicer, and Python verifier), a **standalone model-agnostic MCP stdio server & CLI (`tap-audit`)**, an **annotated 80-module single-file + 12-case multi-file + 8-case Python benchmark suite**, and a **15-task Best-of-N live inference evaluation harness**:
 
 ```bash
 git clone https://github.com/pixel9dev/pixel9-ai-showcase.git
 cd pixel9-ai-showcase
 npm install
-npm run benchmark
+npm test
 ```
 
-Optional live inference evaluation against any local or private chat/completions HTTP endpoint:
+Run the standalone CLI (`tap-audit`) or start the stdio MCP verification server (`tap_verify_code`, `tap_verify_project`, `tap_extract_causal_slice`, `tap_verify_python`):
 
 ```bash
-npm run eval:live -- --endpoint http://127.0.0.1:11434/v1/chat/completions --model <your-model-id>
+npm run tap:audit -- path/to/project
+npm run mcp:tap
+```
+
+Optional live inference Best-of-N vs. TAP-4.0 evaluation against any local or private `chat/completions` HTTP endpoint:
+
+```bash
+npm run eval:live -- --endpoint http://127.0.0.1:11434/v1/chat/completions --model <your-model-id> --compare-best-of-n 3
 ```
 
 ---
 
-## Measured & Reproducible Benchmark Results (`N = 80` Corpus)
+## Measured & Reproducible Benchmark Results (`N = 80` Corpus + Multi-File + Python)
 
-Executed by [`benchmarks/tap_benchmark.mjs`](benchmarks/tap_benchmark.mjs) across **80 annotated TypeScript/JavaScript modules** ([`benchmarks/dataset/tap_eval_corpus.json`](benchmarks/dataset/tap_eval_corpus.json): **40 clean idiomatic controls** stress-testing false rejections + **40 defect modules** across `physics_violation`, `exigenesis_anomaly`, `type_mismatch`, and `contract_violation`). Full reports: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) | [`benchmarks/results.json`](benchmarks/results.json).
+Executed by [`benchmarks/tap_benchmark.mjs`](benchmarks/tap_benchmark.mjs) across **80 annotated TypeScript/JavaScript modules** ([`benchmarks/dataset/tap_eval_corpus.json`](benchmarks/dataset/tap_eval_corpus.json): **40 clean idiomatic controls** stress-testing false rejections + **40 defect modules** across `physics_violation`, `exigenesis_anomaly`, `type_mismatch`, and `contract_violation`), plus [`benchmarks/multifile_benchmark.mjs`](benchmarks/multifile_benchmark.mjs). Full single-file tables: [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md) | [`benchmarks/results.json`](benchmarks/results.json).
 
 | System / Configuration | Accuracy | Precision | Recall | F1 Score | False Rejection Rate (FPR) | Dead-Subgraph Node Recall | Mean Latency | p95 Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline 1: SyntaxOnly Parser** | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | — | 0.33 ms | 1.07 ms |
-| **Baseline 2: TAP-2.0 Regex Heuristic** | 50.0% | 50.0% | 100.0% | 66.7% | 100.0% | — | 0.03 ms | 0.09 ms |
-| **Ablation: Local Ref-Count AST** *(No Transitive Cone / TypeChecker)* | 83.8% | 96.6% | 70.0% | 81.2% | 2.5% | 50.0% (`9/18`) | 0.54 ms | 1.69 ms |
-| **Pixel9 TAP-4.0 Fast-Path** *(Transitive Cone + Contracts)* | **96.3%** | **100.0%** | 92.5% | 96.1% | **0.0%** | **100.0% (`18/18`)** | **0.29 ms** | **0.60 ms** |
-| **Pixel9 TAP-4.0 Full** *(+ TypeScript Compiler `TypeChecker`)* | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **100.0% (`18/18`)** | 2.91 ms | 6.48 ms |
+| **Baseline 1: SyntaxOnly Parser** | 50.0% | 0.0% | 0.0% | 0.0% | 0.0% | — | 0.24 ms | 0.67 ms |
+| **Baseline 2: TAP-2.0 Regex Heuristic** | 50.0% | 50.0% | 100.0% | 66.7% | 100.0% | — | 0.02 ms | 0.03 ms |
+| **Ablation: Local Ref-Count AST** *(No Transitive Cone / TypeChecker)* | 83.8% | 96.6% | 70.0% | 81.2% | 2.5% | 50.0% (`9/18`) | 0.40 ms | 1.25 ms |
+| **Pixel9 TAP-4.0 Fast-Path** *(Transitive Cone + Contracts)* | **96.3%** | **100.0%** | 92.5% | 96.1% | **0.0%** | **100.0% (`18/18`)** | **0.22 ms** | **0.41 ms** |
+| **Pixel9 TAP-4.0 Full** *(+ TypeScript Compiler `TypeChecker`)* | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **100.0% (`18/18`)** | 2.60 ms | 6.11 ms |
+
+### Multi-File Project Audit, Backward Slicing & Python Suite (`npm run benchmark:multifile`)
+- **Multi-File Cross-Module Verification (12 Project Cases)**: **Single-file TAP-4.0 catches `58.3%`** (`TP=1, FN=5`), whereas **Multi-File `TelolexicProjectAuditor` achieves `100.0%` Accuracy (`TP=6, FN=0, FP=0, 0.0% FPR`)** across broken cross-file exports, missing relative imports, and cross-module type mismatches.
+- **Cross-Module Backward Program Slicer (`extractBackwardSlice`)**: Pruning a 5-module application to the causal dependencies of `src/checkout.ts::calculateCheckoutTotal` reduces context from **`450` -> `154` estimated tokens (`65.8% token reduction`)** while retaining 100% of required declarations (`4 included, 9 irrelevant pruned`).
+- **Python Structural & Contract Auditor (`verifyPythonSource`, 8 Cases)**: **`100.0%` Accuracy (`4/4` defective + `4/4` clean, `0.0% FPR`)**.
 
 ### Explicit Soundness Boundaries & Semantic Probe Results (`4 / 4`)
 Static CPG verification does **not** claim "zero-hallucination AI" across arbitrary runtime domain logic. Instead, TAP-4.0 defines an explicit two-tier boundary verified in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md):
@@ -60,14 +72,17 @@ Static CPG verification does **not** claim "zero-hallucination AI" across arbitr
 ## Core Architecture & Reference Modules Included
 
 - **[`reference-verifier/telolexia-ast.ts`](reference-verifier/telolexia-ast.ts)**: TypeScript AST/CPG engine implementing hierarchical scope resolution, data-dependence ($E_{\text{ddg}}$), heritage (`extends`), and control-dependence ($E_{\text{cdg}}$) edges, plus reverse BFS over $\mathcal{R}^-(V_{\text{term}})$ catching multi-hop dead chains (`step1 -> step2`) and mutually recursive dead cycles (`deadEven <-> deadOdd`).
+- **[`reference-verifier/projectAuditor.ts`](reference-verifier/projectAuditor.ts)**: Multi-file TypeScript Compiler `ts.Program` auditor (`TelolexicProjectAuditor`) resolving cross-module exports/imports, detecting cross-file dead exports, and extracting minimal backward slices (`extractBackwardSlice`) cutting context tokens by 65.8% in our 5-module workspace benchmark.
+- **[`reference-verifier/pythonAuditor.ts`](reference-verifier/pythonAuditor.ts)**: Zero-dependency Python structural, binding, and security/termination contract auditor (`verifyPythonSource`).
 - **[`reference-verifier/contractVerifier.ts`](reference-verifier/contractVerifier.ts)**: Brace-matched loop termination invariant verifier (`while(true)`/`for(;;)`), dynamic `eval`/`new Function` blocker, and zero-division check with string/comment neutralization.
-- **[`reference-verifier/telolexia.ts`](reference-verifier/telolexia.ts)**: Legacy TAP-2.0 regex baseline preserved transparently for reproducible comparison.
+- **[`mcp-server/server.mjs`](mcp-server/server.mjs)** & **[`mcp-server/cli.mjs`](mcp-server/cli.mjs)**: Model-agnostic JSON-RPC 2.0 MCP verification server (`tap_verify_code`, `tap_verify_project`, `tap_extract_causal_slice`, `tap_verify_python`), `tap-audit` CLI, and [GitHub PR gate workflow template](mcp-server/tap-pr-gate.yml).
 - **Full Workbench Capabilities (`pixel9dev/pixel9-ai`)**:
+  - Real OS filesystem, Git worktree, and subprocess command execution via layer-safe `NodeWorkspaceExecutionAdapter` with symlink/path-containment checks
+  - Persistent disk-backed GraphRAG + Episodic Memory snapshots across restarts
   - Hierarchical Sub-Goal DAG Wave Scheduler & isolated Git worktree swarms (`up to 8 parallel workers`)
   - Adaptive Compute-Optimal Test-Time Scaling (`computeOptimalBudget`) + Neuro-Symbolic T-PRM (`evaluateProcessStepReward`)
   - **NIST FIPS 180-4 SHA-256** binary Merkle tree roots + **RFC 2104 HMAC-SHA256** attestation receipts
   - Zero-Trust `SecurityGuardrailEngine` (path sandboxing, destructive shell blocklist, indirect prompt-injection shield, and API/VCS/JWT/DB URI secret scrubbing)
-  - Live CDP Visual Design Token reconciliation & WCAG 2.2 accessibility auditing
 
 ---
 

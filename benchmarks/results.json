@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T06:04:33.943Z",
+  "generatedAt": "2026-12-05T06:57:24.674Z",
   "dataset": "benchmarks/dataset/tap_eval_corpus.json",
   "sampleCount": 80,
   "results": [
@@ -47,9 +47,9 @@
         }
       },
       "latencyMs": {
-        "mean": 0.38,
-        "p50": 0.25,
-        "p95": 1.23
+        "mean": 0.2,
+        "p50": 0.12,
+        "p95": 0.61
       },
       "misclassifications": [
         {
@@ -338,8 +338,8 @@
         }
       },
       "latencyMs": {
-        "mean": 0.04,
-        "p50": 0.02,
+        "mean": 0.02,
+        "p50": 0.01,
         "p95": 0.05
       },
       "misclassifications": [
@@ -629,9 +629,9 @@
         }
       },
       "latencyMs": {
-        "mean": 0.42,
-        "p50": 0.33,
-        "p95": 1.06
+        "mean": 0.25,
+        "p50": 0.2,
+        "p95": 0.57
       },
       "misclassifications": [
         {
@@ -758,9 +758,9 @@
         }
       },
       "latencyMs": {
-        "mean": 0.31,
-        "p50": 0.28,
-        "p95": 0.66
+        "mean": 0.16,
+        "p50": 0.14,
+        "p95": 0.37
       },
       "misclassifications": [
         {
@@ -827,9 +827,9 @@
         }
       },
       "latencyMs": {
-        "mean": 3.63,
-        "p50": 3.05,
-        "p95": 8.19
+        "mean": 2.27,
+        "p50": 1.77,
+        "p95": 5.57
       },
       "misclassifications": []
     }

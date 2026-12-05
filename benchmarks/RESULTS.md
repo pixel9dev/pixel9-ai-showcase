@@ -1,16 +1,16 @@
 # TAP-4.0 Reproducible Verification Benchmark Report
 
-Generated automatically by `node benchmarks/tap_benchmark.mjs` on `2026-12-05T06:04:33.944Z` across **80 annotated TypeScript/JavaScript modules** (40 clean idiomatic controls + 40 injected defect modules across `physics_violation`, `exigenesis_anomaly`, `type_mismatch`, and `contract_violation`).
+Generated automatically by `node benchmarks/tap_benchmark.mjs` on `2026-12-05T06:57:24.675Z` across **80 annotated TypeScript/JavaScript modules** (40 clean idiomatic controls + 40 injected defect modules across `physics_violation`, `exigenesis_anomaly`, `type_mismatch`, and `contract_violation`).
 
 ## I. Overall Comparison & Ablation Table (N = 80 Modules)
 
 | System / Configuration | Accuracy | Precision | Recall | F1 Score | False Rejection Rate (FPR) | TP / FP / TN / FN | Mean Latency | p95 Latency |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Baseline 1: SyntaxOnly Parser** | 50% | 0% | 0% | 0% | 0% | 0 / 0 / 40 / 40 | 0.38 ms | 1.23 ms |
-| **Baseline 2: TAP-2.0 Regex Heuristic** | 50% | 50% | 100% | 66.7% | 100% | 40 / 40 / 0 / 0 | 0.04 ms | 0.05 ms |
-| **Ablation: Local Ref-Count AST (No Transitive Cone)** | 83.8% | 96.6% | 70% | 81.2% | 2.5% | 28 / 1 / 39 / 12 | 0.42 ms | 1.06 ms |
-| **Pixel9 TAP-4.0 Fast-Path (Transitive Cone + Contracts)** | 96.3% | 100% | 92.5% | 96.1% | 0% | 37 / 0 / 40 / 3 | 0.31 ms | 0.66 ms |
-| **Pixel9 TAP-4.0 Full (+ TypeScript TypeChecker)** | 100% | 100% | 100% | 100% | 0% | 40 / 0 / 40 / 0 | 3.63 ms | 8.19 ms |
+| **Baseline 1: SyntaxOnly Parser** | 50% | 0% | 0% | 0% | 0% | 0 / 0 / 40 / 40 | 0.2 ms | 0.61 ms |
+| **Baseline 2: TAP-2.0 Regex Heuristic** | 50% | 50% | 100% | 66.7% | 100% | 40 / 40 / 0 / 0 | 0.02 ms | 0.05 ms |
+| **Ablation: Local Ref-Count AST (No Transitive Cone)** | 83.8% | 96.6% | 70% | 81.2% | 2.5% | 28 / 1 / 39 / 12 | 0.25 ms | 0.57 ms |
+| **Pixel9 TAP-4.0 Fast-Path (Transitive Cone + Contracts)** | 96.3% | 100% | 92.5% | 96.1% | 0% | 37 / 0 / 40 / 3 | 0.16 ms | 0.37 ms |
+| **Pixel9 TAP-4.0 Full (+ TypeScript TypeChecker)** | 100% | 100% | 100% | 100% | 0% | 40 / 0 / 40 / 0 | 2.27 ms | 5.57 ms |
 
 ## II. Category-Level Breakdown (File-Level Accuracy per Evaluation Slice)
 

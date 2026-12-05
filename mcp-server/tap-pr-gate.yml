@@ -1,0 +1,52 @@
+name: Pixel9 TAP-4.0 Verification PR Gate
+
+on:
+  pull_request:
+    branches: [ main ]
+    paths:
+      - '**/*.ts'
+      - '**/*.tsx'
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.py'
+  push:
+    branches: [ main ]
+    paths:
+      - 'extensions/telolexic-supervisor/**'
+      - 'mcp-server/**'
+      - 'benchmarks/**'
+
+jobs:
+  tap-audit-gate:
+    name: TAP-4.0 Multi-File & Contract Verification
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install TypeScript & build reference verifier
+        run: npm install && npm run build
+
+      - name: Run TAP-4.0 Single-File & Dead-Subgraph Benchmarks
+        run: node benchmarks/tap_benchmark.mjs
+
+      - name: Run TAP-4.0 Multi-File & Backward-Slice Benchmarks
+        run: node benchmarks/multifile_benchmark.mjs
+
+      - name: Audit changed TS/JS/Python files in PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          CHANGED=$(git diff --name-only --diff-filter=ACMRTUXB "origin/${BASE_REF}...HEAD" -- '*.ts' '*.tsx' '*.js' '*.mjs' '*.py' | tr '\n' ' ')
+          if [ -n "${CHANGED}" ]; then
+            echo "Auditing changed files: ${CHANGED}"
+            node mcp-server/cli.mjs audit ${CHANGED}
+          else
+            echo "No TS/JS/Python files changed in this PR."
+          fi

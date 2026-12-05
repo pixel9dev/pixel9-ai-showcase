@@ -30,14 +30,17 @@ A model-agnostic pre-commit verification protocol for code synthesis. Instead of
 - **TypeMismatch**: Static primitive annotation/return mismatches or full TypeScript Compiler API `TypeChecker` assignability/operator/arity errors.
 - **Semantic Boundary (Out-of-Scope for Static Checks)**: Domain-logic errors where all symbols, types, and loop bounds are valid (e.g., `return a - b` instead of `a + b`); explicitly delegated to runtime test oracles (`TerminalTestRunnerValidator`).
 
-### 3. Reproducible Benchmark Results (80-Module Corpus + Ablation)
-Measured directly by running `node benchmarks/tap_benchmark.mjs` (40 clean idiomatic TS/JS controls + 40 defect modules):
-- **SyntaxOnly Parser Baseline**: 50.0% accuracy, 0.0% recall, 0.0% FPR (mean latency 0.33 ms).
+### 3. Reproducible Benchmark Results (80-Module Single-File + 12-Case Multi-File + 8-Case Python)
+Measured directly by running `npm test` (`tap_benchmark.mjs`, `multifile_benchmark.mjs`, and `mcp-server/test_mcp.mjs`):
+- **SyntaxOnly Parser Baseline**: 50.0% accuracy, 0.0% recall, 0.0% FPR (mean latency 0.24 ms).
 - **TAP-2.0 Regex Heuristic Baseline**: 50.0% accuracy, 100.0% recall, 100.0% FPR.
 - **Ablation (Local Ref-Count AST, No Transitive Cone / TypeChecker)**: 83.8% accuracy, 96.6% precision, 70.0% recall, 2.5% FPR, 50.0% (9/18) node-level dead-subgraph recall.
-- **TAP-4.0 Fast-Path (Transitive Cone + Contracts, No TypeChecker)**: 96.3% accuracy, 100.0% precision, 92.5% recall, **0.0% FPR**, **100.0% (18/18) node-level dead-subgraph recall**, **0.29 ms mean / 0.60 ms p95 latency**.
-- **TAP-4.0 Full (+ TypeScript Compiler API `TypeChecker`)**: **100.0% accuracy, 100.0% precision, 100.0% recall, 0.0% FPR**, **2.91 ms mean / 6.48 ms p95 latency**.
-- **Hybrid Runtime Boundary Probes**: 4/4 semantic logic faults that pass static CPG are caught by the paired runtime test oracle.
+- **TAP-4.0 Fast-Path (Transitive Cone + Contracts, No TypeChecker)**: 96.3% accuracy, 100.0% precision, 92.5% recall, **0.0% FPR**, **100.0% (18/18) node-level dead-subgraph recall**, **0.22 ms mean / 0.41 ms p95 latency**.
+- **TAP-4.0 Full (+ TypeScript Compiler API `TypeChecker`)**: **100.0% accuracy, 100.0% precision, 100.0% recall, 0.0% FPR**, **2.60 ms mean / 6.11 ms p95 latency**.
+- **Multi-File Cross-Module Project Auditor (12 Cases)**: **100.0% accuracy (0.0% FPR)** vs 58.3% for single-file analysis alone; `extractBackwardSlice` achieves **65.8% token reduction** (`450 -> 154` tokens).
+- **Python Verification (`verifyPythonSource`, 8 Cases)**: **100.0% accuracy (0.0% FPR)** across syntax delimiters, unresolved call bindings, unbounded loops, and `eval`/`exec`/`shell=True` contracts.
+- **Standalone MCP Server & CLI**: Verified `7/7` JSON-RPC 2.0 stdio protocol checks (`mcp-server/server.mjs`) and exit-code gating (`mcp-server/cli.mjs`).
+- **Hybrid Runtime Boundary Probes**: 4/4 semantic logic faults that pass static CPG are caught by the paired runtime test oracle (`TerminalTestRunnerValidator` + real `NodeWorkspaceExecutionAdapter` OS subprocess runner).
 
 ### 4. Cryptographic Verification & Security Guardrails
 - **TAP-4.0 Attestation Receipts**: Emits JSON certificates verified via pure TypeScript NIST FIPS 180-4 SHA-256 binary Merkle roots (`merkleWorkspaceRoot`) and RFC 2104 HMAC-SHA256 signatures (`TAP4-SIG-...`).
