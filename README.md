@@ -57,10 +57,12 @@ Executed by [`benchmarks/tap_benchmark.mjs`](benchmarks/tap_benchmark.mjs) acros
 | **Pixel9 TAP-4.0 Fast-Path** *(Transitive Cone + Contracts)* | **96.3%** | **100.0%** | 92.5% | 96.1% | **0.0%** | **100.0% (`18/18`)** | **0.22 ms** | **0.41 ms** |
 | **Pixel9 TAP-4.0 Full** *(+ TypeScript Compiler `TypeChecker`)* | **100.0%** | **100.0%** | **100.0%** | **100.0%** | **0.0%** | **100.0% (`18/18`)** | 2.60 ms | 6.11 ms |
 
-### Multi-File Project Audit, Backward Slicing & Python Suite (`npm run benchmark:multifile`)
+### Multi-File, Polyglot (CUDA/Go/Rust/JVM), Slicing & RLVR Suites (`benchmark:multifile` & `benchmark:polyglot`)
 - **Multi-File Cross-Module Verification (12 Project Cases)**: **Single-file TAP-4.0 catches `58.3%`** (`TP=1, FN=5`), whereas **Multi-File `TelolexicProjectAuditor` achieves `100.0%` Accuracy (`TP=6, FN=0, FP=0, 0.0% FPR`)** across broken cross-file exports, missing relative imports, and cross-module type mismatches.
 - **Cross-Module Backward Program Slicer (`extractBackwardSlice`)**: Pruning a 5-module application to the causal dependencies of `src/checkout.ts::calculateCheckoutTotal` reduces context from **`450` -> `154` estimated tokens (`65.8% token reduction`)** while retaining 100% of required declarations (`4 included, 9 irrelevant pruned`).
-- **Python Structural & Contract Auditor (`verifyPythonSource`, 8 Cases)**: **`100.0%` Accuracy (`4/4` defective + `4/4` clean, `0.0% FPR`)**.
+- **Python Structural & Contract Auditor (`verifyPythonSource`, 8 Cases)**: **`100.0%` Accuracy (`4/4` defective + `4/4` clean, `0.0% FPR`)**, paired with native CPython `ast.parse` when Python 3 is present.
+- **Polyglot 24-Case Suite ([`benchmarks/polyglot_and_rlvr_benchmark.mjs`](benchmarks/polyglot_and_rlvr_benchmark.mjs))**: **`100.0%` Accuracy (`12` broken + `12` clean, `0.0% FPR` in `5.04ms`)** across **CUDA** (divergent `__syncthreads()`, shared-memory hazards), **Go**, **Rust** (undocumented `unsafe` blocks), and **Java/Kotlin**, alongside Android Logcat backward slicing, **RLVR** dense reward scoring, **Logit Symbol-Masking** (`-100` bias blocking hallucinated identifiers), and **Ed25519+SHA-256** Merkle provenance signing.
+- **SWE-Style Multi-File Reranking Harness ([`benchmarks/swebench_tap_eval.mjs`](benchmarks/swebench_tap_eval.mjs))**: Evaluates external SWE JSON datasets (`--dataset`, `--endpoint`, `--compare-best-of-n`); `--self-test` verifies `1/1` TAP-reranked vs `0/1` naive with `49.6%` token reduction.
 
 ### Explicit Soundness Boundaries & Semantic Probe Results (`4 / 4`)
 Static CPG verification does **not** claim "zero-hallucination AI" across arbitrary runtime domain logic. Instead, TAP-4.0 defines an explicit two-tier boundary verified in [`benchmarks/RESULTS.md`](benchmarks/RESULTS.md):
@@ -71,18 +73,17 @@ Static CPG verification does **not** claim "zero-hallucination AI" across arbitr
 
 ## Core Architecture & Reference Modules Included
 
-- **[`reference-verifier/telolexia-ast.ts`](reference-verifier/telolexia-ast.ts)**: TypeScript AST/CPG engine implementing hierarchical scope resolution, data-dependence ($E_{\text{ddg}}$), heritage (`extends`), and control-dependence ($E_{\text{cdg}}$) edges, plus reverse BFS over $\mathcal{R}^-(V_{\text{term}})$ catching multi-hop dead chains (`step1 -> step2`) and mutually recursive dead cycles (`deadEven <-> deadOdd`).
-- **[`reference-verifier/projectAuditor.ts`](reference-verifier/projectAuditor.ts)**: Multi-file TypeScript Compiler `ts.Program` auditor (`TelolexicProjectAuditor`) resolving cross-module exports/imports, detecting cross-file dead exports, and extracting minimal backward slices (`extractBackwardSlice`) cutting context tokens by 65.8% in our 5-module workspace benchmark.
-- **[`reference-verifier/pythonAuditor.ts`](reference-verifier/pythonAuditor.ts)**: Zero-dependency Python structural, binding, and security/termination contract auditor (`verifyPythonSource`).
-- **[`reference-verifier/contractVerifier.ts`](reference-verifier/contractVerifier.ts)**: Brace-matched loop termination invariant verifier (`while(true)`/`for(;;)`), dynamic `eval`/`new Function` blocker, and zero-division check with string/comment neutralization.
-- **[`mcp-server/server.mjs`](mcp-server/server.mjs)** & **[`mcp-server/cli.mjs`](mcp-server/cli.mjs)**: Model-agnostic JSON-RPC 2.0 MCP verification server (`tap_verify_code`, `tap_verify_project`, `tap_extract_causal_slice`, `tap_verify_python`), `tap-audit` CLI, and [GitHub PR gate workflow template](mcp-server/tap-pr-gate.yml).
+- **[`packages/tap-core`](packages/tap-core)** (`@pixel9/tap-core`): Standalone MIT verification library isolating all 11 verification engines cleanly with zero IDE shell dependencies.
+- **[`reference-verifier/telolexia-ast.ts`](reference-verifier/telolexia-ast.ts)**: TypeScript AST/CPG engine implementing hierarchical scope resolution, data-dependence ($E_{\text{ddg}}$), heritage (`extends`), and control-dependence ($E_{\text{cdg}}$) edges, plus reverse BFS over $\mathcal{R}^-(V_{\text{term}})$.
+- **[`reference-verifier/projectAuditor.ts`](reference-verifier/projectAuditor.ts)**: Multi-file TypeScript Compiler `ts.Program` auditor (`TelolexicProjectAuditor`) resolving cross-module exports/imports and extracting minimal backward slices (`extractBackwardSlice`).
+- **[`reference-verifier/cudaAuditor.ts`](reference-verifier/cudaAuditor.ts)**, **[`reference-verifier/polyglotAuditor.ts`](reference-verifier/polyglotAuditor.ts)**, **[`reference-verifier/pythonAuditor.ts`](reference-verifier/pythonAuditor.ts)**, **[`reference-verifier/androidLogcatAuditor.ts`](reference-verifier/androidLogcatAuditor.ts)**: Polyglot static/contract auditors for CUDA/C++ kernels, Go, Rust, Python, Java/Kotlin, and Android Logcat crash traces.
+- **[`reference-verifier/rlvrVerifier.ts`](reference-verifier/rlvrVerifier.ts)**, **[`reference-verifier/logitSymbolMasker.ts`](reference-verifier/logitSymbolMasker.ts)**, **[`reference-verifier/ed25519Attestation.ts`](reference-verifier/ed25519Attestation.ts)**: RLVR post-training reward scorer + JSONL exporter, constrained decoding symbol-mask trie, and asymmetric Ed25519+SHA-256 Merkle provenance signing.
+- **[`mcp-server/server.mjs`](mcp-server/server.mjs)**, **[`mcp-server/rlvr-server.mjs`](mcp-server/rlvr-server.mjs)** & **[`mcp-server/cli.mjs`](mcp-server/cli.mjs)**: Model-agnostic 8-tool MCP stdio server + 2 resources, HTTP RLVR/logit-mask server, `tap-audit` CLI (`audit`, `slice`, `logcat`, `rlvr-score`, `keygen`, `attest`, `verify-receipt`), and [GitHub PR gate template](mcp-server/tap-pr-gate.yml).
 - **Full Workbench Capabilities (`pixel9dev/pixel9-ai`)**:
-  - Real OS filesystem, Git worktree, and subprocess command execution via layer-safe `NodeWorkspaceExecutionAdapter` with symlink/path-containment checks
+  - Live `WorkspaceExecutionContribution` bridging IDE `IFileService`/`ITerminalService`/`IConfigurationService` + layer-safe `NodeWorkspaceExecutionAdapter` with `realpathSync` symlink checks
+  - Headless Chromium/Edge CDP auto-launcher (`nodeCdpLauncher.ts`) & visual CSS/ARIA repair diff generator
   - Persistent disk-backed GraphRAG + Episodic Memory snapshots across restarts
-  - Hierarchical Sub-Goal DAG Wave Scheduler & isolated Git worktree swarms (`up to 8 parallel workers`)
-  - Adaptive Compute-Optimal Test-Time Scaling (`computeOptimalBudget`) + Neuro-Symbolic T-PRM (`evaluateProcessStepReward`)
-  - **NIST FIPS 180-4 SHA-256** binary Merkle tree roots + **RFC 2104 HMAC-SHA256** attestation receipts
-  - Zero-Trust `SecurityGuardrailEngine` (path sandboxing, destructive shell blocklist, indirect prompt-injection shield, and API/VCS/JWT/DB URI secret scrubbing)
+  - Hierarchical Sub-Goal DAG Wave Scheduler, Adaptive Compute-Optimal Test-Time Scaling, **NIST FIPS 180-4 SHA-256** Merkle roots + **RFC 2104 HMAC-SHA256** + **Ed25519** receipts, and Zero-Trust `SecurityGuardrailEngine`
 
 ---
 

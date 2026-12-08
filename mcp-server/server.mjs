@@ -2,15 +2,22 @@
 /**
  * Pixel9 TAP-4.0 Standalone Model-Agnostic MCP Verification Server
  *
- * Exposes Telolexic Audit Protocol (TAP-4.0) verification over JSON-RPC 2.0 stdio:
- *   - tap_verify_code         : Single-file TS/JS backward reachability + formal contract audit
- *   - tap_verify_project      : Multi-file cross-module ts.Program + dead export audit
- *   - tap_extract_causal_slice: Minimal backward causal slice R^-(V_term) & token savings
- *   - tap_verify_python       : Python structural, binding & contract verification
- *
- * Supports both Content-Length MCP stdio framing and newline-delimited JSON-RPC.
+ * Exposes Telolexic Audit Protocol (TAP-4.0) verification & RLVR over JSON-RPC 2.0 stdio:
+ *   Tools (8):
+ *     - tap_verify_code           : Single-file TS/JS backward reachability + formal contract audit
+ *     - tap_verify_project        : Multi-file cross-module ts.Program + dead export audit
+ *     - tap_extract_causal_slice  : Minimal backward causal slice R^-(V_term) & token savings
+ *     - tap_verify_python         : Python structural/contract + optional CPython ast.parse check
+ *     - tap_verify_patch_diff     : Diff-level regression verifier (beforeCode vs afterCode)
+ *     - tap_verify_polyglot       : Multi-language verifier (.ts, .js, .py, .cu, .cpp, .go, .rs, .kt, .java)
+ *     - tap_verify_android_logcat : Backward crash stacktrace slicing across Kotlin/Java sources
+ *     - tap_score_rlvr            : Dense RLVR verification reward scorer + JSONL rollout exporter
+ *   Resources (2):
+ *     - tap://policy/soundness    : Formal two-tier verification soundness bounds
+ *     - tap://capabilities/engines: Supported languages, checks, and server metadata
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
@@ -21,14 +28,65 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
 
-const supervisorOut = fs.existsSync(path.join(ROOT_DIR, 'extensions/telolexic-supervisor/out/telolexia-ast.js'))
-	? path.join(ROOT_DIR, 'extensions/telolexic-supervisor/out')
-	: path.join(ROOT_DIR, 'reference-verifier/out');
+function resolveCoreOutDir() {
+	const candidates = [
+		path.join(ROOT_DIR, 'packages/tap-core/dist'),
+		path.join(ROOT_DIR, 'extensions/telolexic-supervisor/out'),
+		path.join(ROOT_DIR, 'reference-verifier/out')
+	];
+	for (const c of candidates) {
+		if (fs.existsSync(path.join(c, 'telolexia-ast.js'))) {
+			return c;
+		}
+	}
+	throw new Error('Could not locate compiled TAP core artifacts.');
+}
 
+const supervisorOut = resolveCoreOutDir();
 const { TelolexicAuditorAST } = require(path.join(supervisorOut, 'telolexia-ast.js'));
 const { verifyFormalContracts } = require(path.join(supervisorOut, 'contractVerifier.js'));
 const { TelolexicProjectAuditor } = require(path.join(supervisorOut, 'projectAuditor.js'));
 const { verifyPythonSource } = require(path.join(supervisorOut, 'pythonAuditor.js'));
+const { auditPolyglotFile } = require(path.join(supervisorOut, 'polyglotAuditor.js'));
+const { analyzeAndroidLogcat } = require(path.join(supervisorOut, 'androidLogcatAuditor.js'));
+const { scoreCandidateRlvr } = require(path.join(supervisorOut, 'rlvrVerifier.js'));
+
+let cachedPythonExecutable;
+function findPythonRuntime() {
+	if (cachedPythonExecutable !== undefined) {
+		return cachedPythonExecutable;
+	}
+	for (const cmd of ['python3', 'python']) {
+		try {
+			const res = spawnSync(cmd, ['--version'], { stdio: 'ignore', timeout: 1500 });
+			if (res.status === 0) {
+				cachedPythonExecutable = cmd;
+				return cmd;
+			}
+		} catch {
+			// Ignore missing binary
+		}
+	}
+	cachedPythonExecutable = null;
+	return null;
+}
+
+function runNativePythonAstCheck(code) {
+	const pyCmd = findPythonRuntime();
+	if (!pyCmd) {
+		return { available: false };
+	}
+	const script = 'import ast, json, sys\ntry:\n ast.parse(sys.stdin.read())\n print(json.dumps({"ok": True}))\nexcept SyntaxError as e:\n print(json.dumps({"ok": False, "line": e.lineno or 1, "msg": e.msg}))\n';
+	try {
+		const res = spawnSync(pyCmd, ['-c', script], { input: code, encoding: 'utf8', timeout: 2500 });
+		if (res.status === 0 && res.stdout) {
+			return { available: true, ...JSON.parse(res.stdout.trim()) };
+		}
+	} catch {
+		// Fallback cleanly to pure TS analyzer
+	}
+	return { available: false };
+}
 
 const MCP_TOOLS = [
 	{
@@ -51,16 +109,8 @@ const MCP_TOOLS = [
 		inputSchema: {
 			type: 'object',
 			properties: {
-				files: {
-					type: 'object',
-					description: 'Map of relative filePath to UTF-8 source text',
-					additionalProperties: { type: 'string' }
-				},
-				entryFiles: {
-					type: 'array',
-					items: { type: 'string' },
-					description: 'Optional public entrypoint files used to detect unused internal exports'
-				}
+				files: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map of relative filePath to UTF-8 source text' },
+				entryFiles: { type: 'array', items: { type: 'string' }, description: 'Optional public entrypoint files' }
 			},
 			required: ['files']
 		}
@@ -71,20 +121,16 @@ const MCP_TOOLS = [
 		inputSchema: {
 			type: 'object',
 			properties: {
-				files: {
-					type: 'object',
-					description: 'Map of relative filePath to UTF-8 source text',
-					additionalProperties: { type: 'string' }
-				},
+				files: { type: 'object', additionalProperties: { type: 'string' }, description: 'Map of relative filePath to UTF-8 source text' },
 				entryFile: { type: 'string', description: 'Entry module path inside files' },
-				targetSymbol: { type: 'string', description: 'Optional function/class/variable name in entryFile to slice backward from' }
+				targetSymbol: { type: 'string', description: 'Optional function/class/variable name in entryFile' }
 			},
 			required: ['files', 'entryFile']
 		}
 	},
 	{
 		name: 'tap_verify_python',
-		description: 'Verify Python source code for syntax delimiters, unresolved call bindings, bare excepts, mutable defaults, unbounded loops, and forbidden eval/exec/shell=True contracts.',
+		description: 'Verify Python source code for native ast.parse syntax (when Python 3 is present), unresolved bindings, bare excepts, unbounded loops, and eval/exec/shell=True contracts.',
 		inputSchema: {
 			type: 'object',
 			properties: {
@@ -93,8 +139,102 @@ const MCP_TOOLS = [
 			},
 			required: ['code']
 		}
+	},
+	{
+		name: 'tap_verify_patch_diff',
+		description: 'Compare a code patch (beforeCode -> afterCode) to detect newly introduced unresolved dependencies, dead code, type mismatches, or contract regressions.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				beforeCode: { type: 'string', description: 'Original source before patch' },
+				afterCode: { type: 'string', description: 'Patched source code' },
+				filePath: { type: 'string', description: 'Logical file path (default patched.ts)' }
+			},
+			required: ['beforeCode', 'afterCode']
+		}
+	},
+	{
+		name: 'tap_verify_polyglot',
+		description: 'Verify polyglot source files (.ts, .js, .py, .cu, .cuh, .cpp, .go, .rs, .java, .kt) including CUDA __syncthreads()/shared-memory checks, Rust unsafe contracts, and Go/JVM invariants.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				code: { type: 'string', description: 'Source code to verify' },
+				filePath: { type: 'string', description: 'File path with language extension (e.g., kernel.cu, lib.rs, main.go)' }
+			},
+			required: ['code', 'filePath']
+		}
+	},
+	{
+		name: 'tap_verify_android_logcat',
+		description: 'Trace an Android/Gradle crash logcat stacktrace backward into Kotlin/Java project files and generate precursor fixes + JUnit reproducer test stubs.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				logcat: { type: 'string', description: 'Raw Android/JVM stacktrace text' },
+				files: { type: 'object', additionalProperties: { type: 'string' }, description: 'Project Kotlin/Java source file map' }
+			},
+			required: ['logcat', 'files']
+		}
+	},
+	{
+		name: 'tap_score_rlvr',
+		description: 'Compute dense RLVR verification rewards in [-1.0, +1.0] across cone reachability, cross-module types, contracts, and optional test exit code.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				prompt: { type: 'string', description: 'Task prompt or specification' },
+				files: { type: 'object', additionalProperties: { type: 'string' }, description: 'Candidate workspace file map' },
+				entryFile: { type: 'string', description: 'Optional primary entrypoint file' },
+				testExitCode: { type: 'number', description: 'Optional subprocess test exit code (0 for pass)' }
+			},
+			required: ['prompt', 'files']
+		}
 	}
 ];
+
+const MCP_RESOURCES = [
+	{
+		uri: 'tap://policy/soundness',
+		name: 'TAP-4.0 Formal Two-Tier Soundness Boundary',
+		mimeType: 'application/json',
+		description: 'Documents decidable static CPG/contract bounds vs runtime test-oracle semantics.'
+	},
+	{
+		uri: 'tap://capabilities/engines',
+		name: 'Pixel9 TAP-4.0 Verification Capabilities',
+		mimeType: 'application/json',
+		description: 'Lists supported languages, checkers, backward slicing, and RLVR scoring primitives.'
+	}
+];
+
+function readMcpResource(uri) {
+	if (uri === 'tap://policy/soundness') {
+		return JSON.stringify({
+			protocol: 'TAP-4.0',
+			tier1StaticDecidable: [
+				'Lexical & cross-module symbol grounding (R^-(V_term))',
+				'Transitive dead-subgraph and mutual-cycle detection (ExigenesisAnomaly)',
+				'TypeScript Compiler API TypeChecker diagnostics across modules',
+				'Formal contracts: brace-matched loop termination invariants, eval/exec/shell=True bans, CUDA divergent __syncthreads()/shared-memory hazards'
+			],
+			tier2RuntimeOracle: [
+				'Domain business logic equivalence (e.g., operator inversion a - b vs a + b)',
+				'Boundary off-by-one runtime behavior verified by TerminalTestRunnerValidator'
+			]
+		}, null, 2);
+	}
+	if (uri === 'tap://capabilities/engines') {
+		return JSON.stringify({
+			server: 'pixel9-tap-mcp',
+			version: '4.0.2',
+			supportedLanguages: ['typescript', 'javascript', 'python', 'cuda', 'cpp', 'go', 'rust', 'java', 'kotlin'],
+			nativePythonAstAvailable: Boolean(findPythonRuntime()),
+			toolCount: MCP_TOOLS.length
+		}, null, 2);
+	}
+	throw new Error(`Unknown MCP resource: ${uri}`);
+}
 
 function executeMcpTool(name, args) {
 	if (name === 'tap_verify_code') {
@@ -109,9 +249,9 @@ function executeMcpTool(name, args) {
 		return {
 			verdict: passed ? 'Verified' : 'PhysicsViolation',
 			filePath,
-			confidenceScore: Math.min(ast.confidenceScore, contracts.confidenceScore),
-			backwardReachableCount: ast.backwardReachableCount,
-			maxConeDepth: ast.maxConeDepth,
+			confidenceScore: Math.min(ast.score ?? 95, contracts.confidenceScore),
+			backwardReachableCount: ast.reachabilityMetrics?.backwardReachableCount ?? 0,
+			maxConeDepth: ast.reachabilityMetrics?.maxConeDepth ?? 0,
 			unresolvedDependencies: ast.unresolvedDependencies,
 			deadCode: ast.deadCode.map(d => ({ name: d.name, line: d.definedAt.line, kind: d.kind })),
 			typeErrors: ast.typeErrors,
@@ -136,7 +276,64 @@ function executeMcpTool(name, args) {
 	if (name === 'tap_verify_python') {
 		const code = String(args?.code ?? '');
 		const filePath = String(args?.filePath ?? 'module.py');
-		return verifyPythonSource(code, filePath);
+		const tsRes = verifyPythonSource(code, filePath);
+		const pyNative = runNativePythonAstCheck(code);
+		if (pyNative.available && pyNative.ok === false) {
+			const issues = [
+				...tsRes.issues,
+				{
+					filePath,
+					line: pyNative.line || 1,
+					severity: 'error',
+					category: 'NativePythonSyntaxError',
+					message: `CPython ast.parse SyntaxError at line ${pyNative.line || 1}: ${pyNative.msg}`
+				}
+			];
+			return {
+				...tsRes,
+				verdict: 'PhysicsViolation',
+				nativePythonAstChecked: true,
+				issues
+			};
+		}
+		return { ...tsRes, nativePythonAstChecked: Boolean(pyNative.available) };
+	}
+
+	if (name === 'tap_verify_patch_diff') {
+		const filePath = String(args?.filePath ?? 'patched.ts');
+		const beforeRes = auditPolyglotFile(String(args?.beforeCode ?? ''), filePath);
+		const afterRes = auditPolyglotFile(String(args?.afterCode ?? ''), filePath);
+		const beforeMsgs = new Set(beforeRes.issues.map(i => `${i.category}:${i.message}`));
+		const newRegressions = afterRes.issues.filter(i => !beforeMsgs.has(`${i.category}:${i.message}`));
+		return {
+			filePath,
+			language: afterRes.language,
+			beforeVerdict: beforeRes.verdict,
+			afterVerdict: afterRes.verdict,
+			introducedRegressions: newRegressions,
+			regressionFree: afterRes.verdict === 'Verified' || newRegressions.length === 0
+		};
+	}
+
+	if (name === 'tap_verify_polyglot') {
+		const code = String(args?.code ?? '');
+		const filePath = String(args?.filePath ?? 'code.ts');
+		return auditPolyglotFile(code, filePath);
+	}
+
+	if (name === 'tap_verify_android_logcat') {
+		const logcat = String(args?.logcat ?? '');
+		const files = args?.files && typeof args.files === 'object' ? args.files : {};
+		return analyzeAndroidLogcat(logcat, files);
+	}
+
+	if (name === 'tap_score_rlvr') {
+		return scoreCandidateRlvr({
+			prompt: String(args?.prompt ?? ''),
+			files: args?.files && typeof args.files === 'object' ? args.files : {},
+			entryFile: args?.entryFile ? String(args.entryFile) : undefined,
+			testExitCode: typeof args?.testExitCode === 'number' ? args.testExitCode : undefined
+		});
 	}
 
 	throw new Error(`Unknown MCP tool: ${name}`);
@@ -160,7 +357,6 @@ export function handleJsonRpcMessage(req) {
 	}
 	const { id, method, params } = req;
 
-	// Notifications do not expect responses
 	if (id === undefined || id === null) {
 		return null;
 	}
@@ -171,8 +367,8 @@ export function handleJsonRpcMessage(req) {
 			id,
 			result: {
 				protocolVersion: '2024-11-05',
-				capabilities: { tools: {} },
-				serverInfo: { name: 'pixel9-tap-mcp', version: '4.0.0' }
+				capabilities: { tools: {}, resources: {} },
+				serverInfo: { name: 'pixel9-tap-mcp', version: '4.0.2' }
 			}
 		};
 	}
@@ -183,6 +379,24 @@ export function handleJsonRpcMessage(req) {
 
 	if (method === 'tools/list') {
 		return { jsonrpc: '2.0', id, result: { tools: MCP_TOOLS } };
+	}
+
+	if (method === 'resources/list') {
+		return { jsonrpc: '2.0', id, result: { resources: MCP_RESOURCES } };
+	}
+
+	if (method === 'resources/read') {
+		try {
+			const uri = String(params?.uri ?? '');
+			const text = readMcpResource(uri);
+			return {
+				jsonrpc: '2.0',
+				id,
+				result: { contents: [{ uri, mimeType: 'application/json', text }] }
+			};
+		} catch (err) {
+			return { jsonrpc: '2.0', id, error: { code: -32602, message: err instanceof Error ? err.message : String(err) } };
+		}
 	}
 
 	if (method === 'tools/call') {
@@ -227,9 +441,7 @@ export function startMcpStdioServer() {
 			if (/^Content-Length:/i.test(headerText)) {
 				useContentLengthFraming = true;
 				const headerEnd = buffer.indexOf('\r\n\r\n');
-				if (headerEnd === -1) {
-					break;
-				}
+				if (headerEnd === -1) break;
 				const rawHeaders = buffer.subarray(0, headerEnd).toString('utf8');
 				const match = /Content-Length:\s*(\d+)/i.exec(rawHeaders);
 				if (!match) {
@@ -238,22 +450,16 @@ export function startMcpStdioServer() {
 				}
 				const len = Number(match[1]);
 				const msgStart = headerEnd + 4;
-				if (buffer.length < msgStart + len) {
-					break;
-				}
+				if (buffer.length < msgStart + len) break;
 				const body = buffer.subarray(msgStart, msgStart + len).toString('utf8');
 				buffer = buffer.subarray(msgStart + len);
 				dispatchRawJson(body);
 			} else {
 				const nl = buffer.indexOf('\n');
-				if (nl === -1) {
-					break;
-				}
+				if (nl === -1) break;
 				const line = buffer.subarray(0, nl).toString('utf8').trim();
 				buffer = buffer.subarray(nl + 1);
-				if (line) {
-					dispatchRawJson(line);
-				}
+				if (line) dispatchRawJson(line);
 			}
 		}
 	});
@@ -265,9 +471,7 @@ function dispatchRawJson(raw) {
 	try {
 		const req = JSON.parse(raw);
 		const resp = handleJsonRpcMessage(req);
-		if (resp) {
-			writeMessage(resp);
-		}
+		if (resp) writeMessage(resp);
 	} catch (err) {
 		writeMessage({
 			jsonrpc: '2.0',

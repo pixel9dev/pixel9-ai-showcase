@@ -12,6 +12,12 @@
     "telolexia.ts",
     "contractVerifier.ts",
     "projectAuditor.ts",
-    "pythonAuditor.ts"
+    "pythonAuditor.ts",
+    "cudaAuditor.ts",
+    "polyglotAuditor.ts",
+    "androidLogcatAuditor.ts",
+    "rlvrVerifier.ts",
+    "logitSymbolMasker.ts",
+    "ed25519Attestation.ts"
   ]
 }

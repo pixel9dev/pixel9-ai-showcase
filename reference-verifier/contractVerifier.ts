@@ -16,30 +16,41 @@ export interface ContractVerificationResult {
 	readonly confidenceScore: number;
 }
 
-function extractLoopBodySlice(codeLines: string[], headerLineIdx: number): string {
+function extractLoopBodySlice(codeLines: string[], headerLineIdx: number, headerEndCol: number = 0): string {
 	let depth = 0;
 	let opened = false;
-	const collected: string[] = [];
+	let startedSingleStmt = false;
+	const out: string[] = [];
+
 	for (let j = headerLineIdx; j < codeLines.length; j++) {
 		const l = codeLines[j];
-		collected.push(l);
-		for (const ch of l) {
-			if (ch === '{') {
-				depth++;
-				opened = true;
-			} else if (ch === '}') {
-				depth--;
+		const startCol = j === headerLineIdx ? headerEndCol : 0;
+		for (let c = startCol; c < l.length; c++) {
+			const ch = l[c];
+			if (!opened && !startedSingleStmt) {
+				if (/\s/.test(ch)) continue;
+				if (ch === '{') {
+					opened = true;
+					depth = 1;
+					out.push(ch);
+					continue;
+				}
+				startedSingleStmt = true;
+			}
+			out.push(ch);
+			if (opened) {
+				if (ch === '{') depth++;
+				else if (ch === '}') {
+					depth--;
+					if (depth <= 0) return out.join('');
+				}
+			} else if (startedSingleStmt && ch === ';') {
+				return out.join('');
 			}
 		}
-		if (opened && depth <= 0) {
-			break;
-		}
-		// Single-statement loop without braces ending with semicolon
-		if (!opened && j > headerLineIdx && l.includes(';')) {
-			break;
-		}
+		if (opened || startedSingleStmt) out.push('\n');
 	}
-	return collected.join('\n');
+	return out.join('');
 }
 
 /**
@@ -56,14 +67,16 @@ export function verifyFormalContracts(code: string, filePath: string = 'code.ts'
 	);
 
 	for (let i = 0; i < codeLines.length; i++) {
-		const trimmed = codeLines[i].trim();
+		const rawLine = codeLines[i];
+		const trimmed = rawLine.trim();
 		if (!trimmed || trimmed.startsWith('*') || trimmed.startsWith('/*')) {
 			continue;
 		}
 
 		// 1. Loop termination invariant check (scoped strictly to the brace-matched loop body)
-		if (/\b(?:while\s*\(\s*true\s*\)|for\s*\(\s*;\s*;\s*\))/.test(trimmed)) {
-			const loopBody = extractLoopBodySlice(codeLines, i);
+		const loopMatch = /\b(?:while\s*\(\s*true\s*\)|for\s*\(\s*;\s*;\s*\))/.exec(rawLine);
+		if (loopMatch) {
+			const loopBody = extractLoopBodySlice(codeLines, i, loopMatch.index + loopMatch[0].length);
 			if (!/\b(?:break|return|throw)\b/.test(loopBody)) {
 				violations.push({
 					filePath,

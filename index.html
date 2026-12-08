@@ -256,19 +256,19 @@
       </table>
     </div>
 
-    <h2 class="section-title">Multi-File Auditing, Backward Program Slicing, Python &amp; MCP Server</h2>
+    <h2 class="section-title">Multi-File, Polyglot (CUDA/Go/Rust/JVM), RLVR, Logit-Masking &amp; Ed25519 Provenance</h2>
     <div class="grid">
       <div class="card">
-        <h3>Multi-File Project Auditor (12 Cases)</h3>
-        <p><code>TelolexicProjectAuditor</code> builds a cross-module TypeScript program resolving missing exports and parameter type contracts across files: <strong>100.0%</strong> accuracy vs. <strong>58.3%</strong> for single-file analysis alone.</p>
+        <h3>Multi-File &amp; Backward Context Slicer</h3>
+        <p><code>TelolexicProjectAuditor</code> achieves <strong>100.0%</strong> accuracy across 12 cross-module TS cases (vs. 58.3% single-file), while <code>extractBackwardSlice</code> reduces context tokens by <strong>65.8%</strong> (<code>450 &rarr; 154</code>).</p>
       </div>
       <div class="card">
-        <h3>Backward Context Slicer (65.8% Fewer Tokens)</h3>
-        <p><code>extractBackwardSlice</code> extracts only declarations causally reachable from a target entrypoint symbol (<strong>450 &rarr; 154</strong> estimated tokens, 9 irrelevant symbols pruned).</p>
+        <h3>Polyglot Systems &amp; CUDA Verification</h3>
+        <p>Zero-dependency analyzers cover Python (<strong>100.0%</strong> 8/8), plus <strong>CUDA</strong> kernels (divergent <code>__syncthreads()</code>, shared-memory races), <strong>Go</strong>, <strong>Rust</strong> (<code>unsafe</code> contracts), and <strong>Java/Kotlin</strong> (<strong>100.0%</strong> across 24 cases in 5.0 ms) + Android Logcat causal slicing.</p>
       </div>
       <div class="card">
-        <h3>Python &amp; Model-Agnostic MCP / CLI</h3>
-        <p>Zero-dependency Python AST/contract auditor achieves <strong>100.0%</strong> (8/8) accuracy. Standalone stdio MCP server (<a href="mcp-server/server.mjs" style="color:var(--accent);">server.mjs</a>) and <a href="mcp-server/cli.mjs" style="color:var(--accent);">tap-audit CLI</a> work with any coding workflow.</p>
+        <h3>@pixel9/tap-core, 8-Tool MCP, RLVR &amp; Ed25519</h3>
+        <p>Clean MIT <a href="packages/tap-core" style="color:var(--accent);">@pixel9/tap-core</a> package pairs an <strong>8-tool MCP stdio server</strong>, HTTP <strong>RLVR</strong> trajectory scorer, <code>-100</code> <strong>Logit Symbol-Mask</strong> generator, and tamper-evident <strong>Ed25519+SHA-256</strong> Merkle receipts.</p>
       </div>
     </div>
 

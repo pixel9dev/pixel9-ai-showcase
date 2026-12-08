@@ -1,4 +1,5 @@
 node_modules/
 reference-verifier/out/
+packages/tap-core/dist/
 package-lock.json
 

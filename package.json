@@ -7,13 +7,16 @@
   "author": "Udimudi Naga Raju (Pixel9 Studios)",
   "repository": "https://github.com/pixel9dev/pixel9-ai-showcase",
   "scripts": {
-    "build": "tsc -p reference-verifier/tsconfig.json",
+    "build": "tsc -p reference-verifier/tsconfig.json && tsc -p packages/tap-core/tsconfig.json",
     "benchmark": "npm run build && node benchmarks/tap_benchmark.mjs",
     "benchmark:multifile": "npm run build && node benchmarks/multifile_benchmark.mjs",
+    "benchmark:polyglot": "npm run build && node benchmarks/polyglot_and_rlvr_benchmark.mjs",
+    "benchmark:swe": "npm run build && node benchmarks/swebench_tap_eval.mjs --self-test",
     "test:mcp": "npm run build && node mcp-server/test_mcp.mjs",
     "tap:audit": "node mcp-server/cli.mjs audit",
     "mcp:tap": "node mcp-server/server.mjs",
-    "test": "npm run benchmark && npm run benchmark:multifile && npm run test:mcp",
+    "rlvr:serve": "node mcp-server/rlvr-server.mjs",
+    "test": "npm run benchmark && npm run benchmark:multifile && npm run benchmark:polyglot && npm run benchmark:swe && npm run test:mcp",
     "eval:live": "npm run build && node benchmarks/live_llm_eval.mjs"
   },
   "dependencies": {

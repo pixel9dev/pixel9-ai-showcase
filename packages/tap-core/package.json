@@ -1,0 +1,24 @@
+{
+  "name": "@pixel9/tap-core",
+  "version": "4.0.2",
+  "description": "Standalone Telolexic Audit Protocol (TAP-4.0) Verification, Backward Program Slicing, RLVR Reward Engine, Logit Symbol Masking, Polyglot/CUDA/Android Auditors & MCP Server",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "typescript": "^5.1.3"
+  }
+}

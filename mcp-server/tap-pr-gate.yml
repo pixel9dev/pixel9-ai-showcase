@@ -29,8 +29,8 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install TypeScript & build reference verifier
-        run: npm install && npm run build
+      - name: Install TypeScript for reference verifier
+        run: npm --prefix extensions/telolexic-supervisor install --no-save typescript && npm --prefix extensions/telolexic-supervisor run compile
 
       - name: Run TAP-4.0 Single-File & Dead-Subgraph Benchmarks
         run: node benchmarks/tap_benchmark.mjs
