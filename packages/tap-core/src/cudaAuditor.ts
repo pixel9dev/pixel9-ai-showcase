@@ -223,6 +223,8 @@ export function verifyCudaSource(code: string, filePath: string = 'kernel.cu'): 
 		}
 
 		// 2a. Check divergent conditional __syncthreads() (warp deadlock hazard)
+		// Track local variables derived from threadIdx/blockIdx/laneId/warpId
+		const threadVars = new Set<string>(['threadIdx', 'blockIdx', 'laneId', 'warpId']);
 		let divergentCondDepth = 0;
 		const condBraceBaseline: number[] = [];
 		let curBrace = 0;
@@ -239,7 +241,16 @@ export function verifyCudaSource(code: string, filePath: string = 'kernel.cu'): 
 				}
 				continue;
 			}
-			if (/\bif\s*\([^)]*(?:threadIdx|blockIdx|laneId|warpId)/.test(stmt.text)) {
+			const assignMatch = /\b([A-Za-z_]\w*)\s*=\s*([^;]+)/.exec(stmt.text);
+			if (assignMatch) {
+				const lhs = assignMatch[1];
+				const rhs = assignMatch[2];
+				if (Array.from(threadVars).some(tv => new RegExp(`\\b${tv}\\b`).test(rhs))) {
+					threadVars.add(lhs);
+				}
+			}
+			const ifCondMatch = /\bif\s*\(([^)]+)\)/.exec(stmt.text);
+			if (ifCondMatch && Array.from(threadVars).some(tv => new RegExp(`\\b${tv}\\b`).test(ifCondMatch[1]))) {
 				divergentCondDepth++;
 				condBraceBaseline.push(curBrace);
 			}

@@ -39,11 +39,11 @@ Measured directly by running `npm test` (`tap_benchmark.mjs`, `multifile_benchma
 - **TAP-4.0 Full (+ TypeScript Compiler API `TypeChecker`)**: **100.0% accuracy, 100.0% precision, 100.0% recall, 0.0% FPR**, **2.66 ms mean / 6.31 ms p95 latency**.
 - **Multi-File Cross-Module Project Auditor (12 Cases)**: **100.0% accuracy (0.0% FPR)** vs 58.3% for single-file analysis alone; `extractBackwardSlice` achieves **65.8% token reduction** (`450 -> 154` tokens).
 - **Polyglot Verification Suite (8 Python + 24 CUDA/Go/Rust/Java/Kotlin Cases)**: **100.0% accuracy (0.0% FPR)** across CUDA divergent `__syncthreads()` / shared-memory races, Rust `unsafe` contracts, Go loops/commands, Python `eval`/`exec`/CPython `ast.parse`, and Android Logcat slicing.
-- **RLVR, Constrained Logit Masking & MCP/CLI**: Verified dense RLVR reward discrimination (`1` vs `0.1875`), `-100` Logit Symbol-Mask rejection on hallucinated symbols, **13/13** JSON-RPC MCP stdio checks (8 tools + 2 resources), HTTP RLVR/Logit-Mask server endpoints, and tamper-evident Ed25519+SHA-256 CLI receipts.
+- **RLVR, Constrained Logit Masking & MCP/CLI**: Verified dense RLVR reward discrimination (`1` vs `0.1875`), `-100` Logit Symbol-Mask rejection on hallucinated symbols, **15/15** JSON-RPC MCP stdio checks (**10 tools** + 2 resources incl. `tap_probe_rtx_hardware` & `tap_audit_cuda_kernel`), HTTP RLVR / `NeMo-RL` GRPO / `RTX-AI-Toolkit` LoRA export endpoints, `rtx-probe` & `nemo-rl-export` CLI commands, and tamper-evident Ed25519+SHA-256 CLI receipts.
 - **Hybrid Runtime Boundary Probes**: 4/4 semantic logic faults that pass static CPG are caught by the paired runtime test oracle (`TerminalTestRunnerValidator` + real `NodeWorkspaceExecutionAdapter` OS subprocess runner).
 
 ### 4. Cryptographic Verification & Security Guardrails
-- **Clean Standalone Library (`@pixel9/tap-core`)**: All 11 verification engines bundled in `packages/tap-core/` cleanly separate from IDE UI code.
+- **Clean Standalone Library (`@pixel9/tap-core`)**: All 12 verification, NVIDIA RTX hardware probing, and RLVR engines bundled in `packages/tap-core/` cleanly separate from IDE UI code.
 - **TAP-4.0 Attestation Receipts**: Emits JSON certificates verified via pure TypeScript NIST FIPS 180-4 SHA-256 binary Merkle roots (`merkleWorkspaceRoot`), RFC 2104 HMAC-SHA256 signatures, and asymmetric Ed25519+SHA-256 CLI signatures (`ed25519Attestation.ts`).
 - **SecurityGuardrailEngine**: Path traversal & symlink breakout prevention, destructive command blocking, indirect prompt-injection detection, and automatic secret/JWT/database-URI scrubbing.
 

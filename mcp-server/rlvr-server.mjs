@@ -35,26 +35,52 @@ function resolveCoreOutDir() {
 }
 
 const coreOut = resolveCoreOutDir();
-const { scoreCandidateRlvr, formatRlvrTrajectoryJsonl } = require(path.join(coreOut, 'rlvrVerifier.js'));
+const {
+	scoreCandidateRlvr,
+	formatRlvrTrajectoryJsonl,
+	formatNemoRlvrTrajectoryJsonl,
+	formatRtxLoraSftJsonl
+} = require(path.join(coreOut, 'rlvrVerifier.js'));
 const { buildProjectSymbolTable, computeSymbolLogitMask } = require(path.join(coreOut, 'logitSymbolMasker.js'));
+
+const MAX_BODY_BYTES = 5 * 1024 * 1024;
+const MAX_BATCH_CANDIDATES = 100;
 
 function readJsonBody(req) {
 	return new Promise((resolve, reject) => {
 		let data = '';
+		let byteLength = 0;
+		let settled = false;
 		req.on('data', chunk => {
-			data += chunk.toString('utf8');
-			if (data.length > 5 * 1024 * 1024) {
-				reject(new Error('Request payload exceeds 5MB limit'));
+			if (settled) {
+				return;
 			}
+			byteLength += chunk.length;
+			if (byteLength > MAX_BODY_BYTES) {
+				settled = true;
+				req.destroy();
+				reject(new Error('Request payload exceeds 5MB limit'));
+				return;
+			}
+			data += chunk.toString('utf8');
 		});
 		req.on('end', () => {
+			if (settled) {
+				return;
+			}
+			settled = true;
 			try {
 				resolve(data ? JSON.parse(data) : {});
 			} catch (err) {
 				reject(err);
 			}
 		});
-		req.on('error', reject);
+		req.on('error', err => {
+			if (!settled) {
+				settled = true;
+				reject(err);
+			}
+		});
 	});
 }
 
@@ -72,7 +98,12 @@ export function createRlvrHttpServer() {
 		const reqUrl = (req.url || '/').split('?')[0];
 
 		if (req.method === 'GET' && reqUrl === '/health') {
-			sendJson(res, 200, { ok: true, service: 'pixel9-tap-rlvr', protocolVersion: 'TAP-4.0' });
+			sendJson(res, 200, {
+				ok: true,
+				service: 'pixel9-tap-rlvr',
+				protocolVersion: 'TAP-4.0',
+				capabilities: ['rlvr', 'nemo-rl-grpo', 'rtx-lora-export', 'logit-mask']
+			});
 			return;
 		}
 
@@ -91,6 +122,10 @@ export function createRlvrHttpServer() {
 			try {
 				const body = await readJsonBody(req);
 				const requests = Array.isArray(body?.candidates) ? body.candidates : [];
+				if (requests.length > MAX_BATCH_CANDIDATES) {
+					sendJson(res, 400, { error: `Batch candidate limit exceeded: ${requests.length} > ${MAX_BATCH_CANDIDATES}` });
+					return;
+				}
 				const entries = requests.map(request => ({
 					request,
 					score: scoreCandidateRlvr(request)
@@ -98,9 +133,35 @@ export function createRlvrHttpServer() {
 				const response = {
 					count: entries.length,
 					scores: entries.map(e => e.score),
-					...(body?.jsonl ? { jsonl: formatRlvrTrajectoryJsonl(entries) } : {})
+					...(body?.jsonl ? { jsonl: formatRlvrTrajectoryJsonl(entries) } : {}),
+					...(body?.format === 'nemo-rl' ? { nemoRlJsonl: formatNemoRlvrTrajectoryJsonl(entries) } : {})
 				};
 				sendJson(res, 200, response);
+			} catch (err) {
+				sendJson(res, 400, { error: err instanceof Error ? err.message : String(err) });
+			}
+			return;
+		}
+
+		if (req.method === 'POST' && reqUrl === '/export-lora-dataset') {
+			try {
+				const body = await readJsonBody(req);
+				const requests = Array.isArray(body?.candidates) ? body.candidates : [];
+				if (requests.length > MAX_BATCH_CANDIDATES) {
+					sendJson(res, 400, { error: `Batch candidate limit exceeded: ${requests.length} > ${MAX_BATCH_CANDIDATES}` });
+					return;
+				}
+				const minReward = typeof body?.minReward === 'number' ? body.minReward : 0.85;
+				const entries = requests.map(request => ({
+					request,
+					score: scoreCandidateRlvr(request)
+				}));
+				const exported = formatRtxLoraSftJsonl(entries, minReward);
+				sendJson(res, 200, {
+					target: 'nvidia-rtx-ai-toolkit-lora',
+					totalEvaluated: entries.length,
+					...exported
+				});
 			} catch (err) {
 				sendJson(res, 400, { error: err instanceof Error ? err.message : String(err) });
 			}

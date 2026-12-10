@@ -50,6 +50,8 @@ const { verifyPythonSource } = require(path.join(supervisorOut, 'pythonAuditor.j
 const { auditPolyglotFile } = require(path.join(supervisorOut, 'polyglotAuditor.js'));
 const { analyzeAndroidLogcat } = require(path.join(supervisorOut, 'androidLogcatAuditor.js'));
 const { scoreCandidateRlvr } = require(path.join(supervisorOut, 'rlvrVerifier.js'));
+const { verifyCudaSource } = require(path.join(supervisorOut, 'cudaAuditor.js'));
+const { probeNvidiaRtxEnvironment } = require(path.join(supervisorOut, 'rtxHardware.js'));
 
 let cachedPythonExecutable;
 function findPythonRuntime() {
@@ -190,6 +192,28 @@ const MCP_TOOLS = [
 			},
 			required: ['prompt', 'files']
 		}
+	},
+	{
+		name: 'tap_probe_rtx_hardware',
+		description: 'Probe local NVIDIA RTX GPU hardware (architecture, VRAM tier, quantization NVFP4/FP8/INT4) and discover local TensorRT-RTX, TensorRT-LLM, NIM, vLLM, and Ollama CUDA endpoints.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				probeEndpoints: { type: 'boolean', description: 'Also probe localhost TensorRT-RTX / NIM / Ollama HTTP endpoints (default true)' }
+			}
+		}
+	},
+	{
+		name: 'tap_audit_cuda_kernel',
+		description: 'Verify CUDA C/C++ kernels (.cu/.cuh) for divergent __syncthreads() barriers, __shared__ memory hazards, missing grid bounds guards, unchecked CUDA API calls, and Nsight remediation tips.',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				code: { type: 'string', description: 'CUDA C/C++ source code' },
+				filePath: { type: 'string', description: 'Logical CUDA file path (default kernel.cu)' }
+			},
+			required: ['code']
+		}
 	}
 ];
 
@@ -227,9 +251,10 @@ function readMcpResource(uri) {
 	if (uri === 'tap://capabilities/engines') {
 		return JSON.stringify({
 			server: 'pixel9-tap-mcp',
-			version: '4.0.2',
+			version: '4.1.0',
 			supportedLanguages: ['typescript', 'javascript', 'python', 'cuda', 'cpp', 'go', 'rust', 'java', 'kotlin'],
 			nativePythonAstAvailable: Boolean(findPythonRuntime()),
+			nvidiaIntegrations: ['TensorRT-RTX', 'TensorRT-LLM', 'NVIDIA NIM', 'NeMo-RL GRPO', 'RTX-AI-Toolkit LoRA', 'cuVS', 'Nsight Copilot MCP'],
 			toolCount: MCP_TOOLS.length
 		}, null, 2);
 	}
@@ -336,7 +361,30 @@ function executeMcpTool(name, args) {
 		});
 	}
 
+	if (name === 'tap_audit_cuda_kernel') {
+		const code = String(args?.code ?? '');
+		const filePath = String(args?.filePath ?? 'kernel.cu');
+		const audit = verifyCudaSource(code, filePath);
+		return {
+			...audit,
+			nvidiaRecommendedTools: [
+				'NVIDIA-AI-Blueprints/nsight-copilot (search_cuda_docs MCP)',
+				'ncu --set full (NVIDIA Nsight Compute kernel roofline/occupancy check)',
+				'compute-sanitizer --tool racecheck (CUDA shared-memory hazard check)'
+			]
+		};
+	}
+
 	throw new Error(`Unknown MCP tool: ${name}`);
+}
+
+async function executeMcpToolAsync(name, args) {
+	if (name === 'tap_probe_rtx_hardware') {
+		return await probeNvidiaRtxEnvironment({
+			probeEndpoints: args?.probeEndpoints !== false
+		});
+	}
+	return executeMcpTool(name, args);
 }
 
 let useContentLengthFraming = false;
@@ -352,6 +400,45 @@ function writeMessage(msg) {
 }
 
 export function handleJsonRpcMessage(req) {
+	return handleJsonRpcSyncOrThrow(req, executeMcpTool);
+}
+
+export async function handleJsonRpcMessageAsync(req) {
+	if (!req || typeof req !== 'object') {
+		return null;
+	}
+	const { id, method, params } = req;
+	if (id === undefined || id === null) {
+		return null;
+	}
+	if (method === 'tools/call') {
+		try {
+			const toolName = params?.name;
+			const toolArgs = params?.arguments ?? {};
+			const result = await executeMcpToolAsync(toolName, toolArgs);
+			return {
+				jsonrpc: '2.0',
+				id,
+				result: {
+					content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+					isError: false
+				}
+			};
+		} catch (err) {
+			return {
+				jsonrpc: '2.0',
+				id,
+				result: {
+					content: [{ type: 'text', text: err instanceof Error ? err.message : String(err) }],
+					isError: true
+				}
+			};
+		}
+	}
+	return handleJsonRpcSyncOrThrow(req, executeMcpTool);
+}
+
+function handleJsonRpcSyncOrThrow(req, syncToolRunner) {
 	if (!req || typeof req !== 'object') {
 		return null;
 	}
@@ -368,7 +455,7 @@ export function handleJsonRpcMessage(req) {
 			result: {
 				protocolVersion: '2024-11-05',
 				capabilities: { tools: {}, resources: {} },
-				serverInfo: { name: 'pixel9-tap-mcp', version: '4.0.2' }
+				serverInfo: { name: 'pixel9-tap-mcp', version: '4.1.0' }
 			}
 		};
 	}
@@ -403,7 +490,7 @@ export function handleJsonRpcMessage(req) {
 		try {
 			const toolName = params?.name;
 			const toolArgs = params?.arguments ?? {};
-			const result = executeMcpTool(toolName, toolArgs);
+			const result = syncToolRunner(toolName, toolArgs);
 			return {
 				jsonrpc: '2.0',
 				id,
@@ -431,10 +518,21 @@ export function handleJsonRpcMessage(req) {
 	};
 }
 
+const MAX_STDIO_BUFFER_BYTES = 16 * 1024 * 1024;
+
 export function startMcpStdioServer() {
 	let buffer = Buffer.alloc(0);
 
 	process.stdin.on('data', (chunk) => {
+		if (buffer.length + chunk.length > MAX_STDIO_BUFFER_BYTES) {
+			writeMessage({
+				jsonrpc: '2.0',
+				id: null,
+				error: { code: -32600, message: 'Input buffer exceeds 16MB safety limit' }
+			});
+			buffer = Buffer.alloc(0);
+			return;
+		}
 		buffer = Buffer.concat([buffer, chunk]);
 		while (buffer.length > 0) {
 			const headerText = buffer.subarray(0, Math.min(64, buffer.length)).toString('utf8');
@@ -449,6 +547,10 @@ export function startMcpStdioServer() {
 					continue;
 				}
 				const len = Number(match[1]);
+				if (!Number.isSafeInteger(len) || len < 0 || len > MAX_STDIO_BUFFER_BYTES) {
+					buffer = buffer.subarray(headerEnd + 4);
+					continue;
+				}
 				const msgStart = headerEnd + 4;
 				if (buffer.length < msgStart + len) break;
 				const body = buffer.subarray(msgStart, msgStart + len).toString('utf8');
@@ -467,18 +569,22 @@ export function startMcpStdioServer() {
 	process.stdin.resume();
 }
 
+let dispatchQueue = Promise.resolve();
+
 function dispatchRawJson(raw) {
-	try {
-		const req = JSON.parse(raw);
-		const resp = handleJsonRpcMessage(req);
-		if (resp) writeMessage(resp);
-	} catch (err) {
-		writeMessage({
-			jsonrpc: '2.0',
-			id: null,
-			error: { code: -32700, message: `Parse error: ${err instanceof Error ? err.message : String(err)}` }
-		});
-	}
+	dispatchQueue = dispatchQueue.then(async () => {
+		try {
+			const req = JSON.parse(raw);
+			const resp = await handleJsonRpcMessageAsync(req);
+			if (resp) writeMessage(resp);
+		} catch (err) {
+			writeMessage({
+				jsonrpc: '2.0',
+				id: null,
+				error: { code: -32700, message: `Parse error: ${err instanceof Error ? err.message : String(err)}` }
+			});
+		}
+	});
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);

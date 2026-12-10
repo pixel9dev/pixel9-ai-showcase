@@ -160,3 +160,73 @@ export function formatRlvrTrajectoryJsonl(
 		diagnostics: score.diagnostics
 	})).join('\n');
 }
+
+/**
+ * Formats scored rollouts into NVIDIA NeMo-RL / GRPO verifiable-reward JSONL records.
+ */
+export function formatNemoRlvrTrajectoryJsonl(
+	entries: readonly { request: RlvrScoreRequest; score: RlvrScoreResult }[]
+): string {
+	return entries.map(({ request, score }) => {
+		const targetFile = request.entryFile && request.files[request.entryFile]
+			? request.entryFile
+			: Object.keys(request.files)[0] ?? 'solution.ts';
+		const responsePayload = request.entryFile && request.files[request.entryFile]
+			? request.files[request.entryFile]
+			: Object.entries(request.files).map(([p, body]) => `// File: ${p}\n${body}`).join('\n\n');
+
+		return JSON.stringify({
+			format: 'nemo-rl-grpo-v1',
+			id: score.id,
+			prompt: request.prompt,
+			response: responsePayload,
+			target_file: targetFile,
+			reward: score.compositeReward,
+			passed: score.passed,
+			verifiable_components: score.components,
+			backward_slice_reduction_pct: score.backwardSliceReductionPct ?? null,
+			diagnostics: score.diagnostics
+		});
+	}).join('\n');
+}
+
+/**
+ * Exports strictly TAP-4.0 verified rollouts into chat-completion SFT JSONL compatible with
+ * NVIDIA RTX AI Toolkit QLoRA / PEFT local fine-tuning on developer workstations.
+ */
+export function formatRtxLoraSftJsonl(
+	entries: readonly { request: RlvrScoreRequest; score: RlvrScoreResult }[],
+	minReward: number = 0.85
+): { jsonl: string; includedCount: number; skippedCount: number } {
+	const kept: string[] = [];
+	let skippedCount = 0;
+
+	for (const { request, score } of entries) {
+		if (!score.passed || score.compositeReward < minReward) {
+			skippedCount++;
+			continue;
+		}
+		const assistantContent = Object.entries(request.files)
+			.map(([filePath, content]) => `\`\`\`${filePath}\n${content}\n\`\`\``)
+			.join('\n\n');
+
+		kept.push(JSON.stringify({
+			messages: [
+				{ role: 'system', content: 'You are Pixel9 Sovereign Engineer. Emit TAP-4.0 verified, dependency-grounded code.' },
+				{ role: 'user', content: request.prompt },
+				{ role: 'assistant', content: assistantContent }
+			],
+			metadata: {
+				id: score.id,
+				reward: score.compositeReward,
+				targetTool: 'nvidia-rtx-ai-toolkit-lora'
+			}
+		}));
+	}
+
+	return {
+		jsonl: kept.join('\n'),
+		includedCount: kept.length,
+		skippedCount
+	};
+}

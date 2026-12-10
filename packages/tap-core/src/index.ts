@@ -12,3 +12,4 @@ export * from './androidLogcatAuditor';
 export * from './rlvrVerifier';
 export * from './logitSymbolMasker';
 export * from './ed25519Attestation';
+export * from './rtxHardware';

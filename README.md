@@ -30,10 +30,11 @@ npm install
 npm test
 ```
 
-Run the standalone CLI (`tap-audit`) or start the stdio MCP verification server (`tap_verify_code`, `tap_verify_project`, `tap_extract_causal_slice`, `tap_verify_python`):
+Run the standalone CLI (`tap-audit`) or start the 10-tool stdio MCP verification server (`tap_verify_code`, `tap_verify_project`, `tap_extract_causal_slice`, `tap_verify_python`, `tap_verify_polyglot`, `tap_probe_rtx_hardware`, `tap_audit_cuda_kernel`, `tap_score_rlvr`, etc.):
 
 ```bash
 npm run tap:audit -- path/to/project
+node mcp-server/cli.mjs rtx-probe --json
 npm run mcp:tap
 ```
 
@@ -73,15 +74,15 @@ Static CPG verification does **not** claim "zero-hallucination AI" across arbitr
 
 ## Core Architecture & Reference Modules Included
 
-- **[`packages/tap-core`](packages/tap-core)** (`@pixel9/tap-core`): Standalone MIT verification library isolating all 11 verification engines cleanly with zero IDE shell dependencies.
+- **[`packages/tap-core`](packages/tap-core)** (`@pixel9/tap-core`): Standalone MIT verification library isolating all 12 verification, NVIDIA RTX hardware probing, and RLVR engines cleanly with zero IDE shell dependencies.
 - **[`reference-verifier/telolexia-ast.ts`](reference-verifier/telolexia-ast.ts)**: TypeScript AST/CPG engine implementing hierarchical scope resolution, data-dependence ($E_{\text{ddg}}$), heritage (`extends`), and control-dependence ($E_{\text{cdg}}$) edges, plus reverse BFS over $\mathcal{R}^-(V_{\text{term}})$.
 - **[`reference-verifier/projectAuditor.ts`](reference-verifier/projectAuditor.ts)**: Multi-file TypeScript Compiler `ts.Program` auditor (`TelolexicProjectAuditor`) resolving cross-module exports/imports and extracting minimal backward slices (`extractBackwardSlice`).
-- **[`reference-verifier/cudaAuditor.ts`](reference-verifier/cudaAuditor.ts)**, **[`reference-verifier/polyglotAuditor.ts`](reference-verifier/polyglotAuditor.ts)**, **[`reference-verifier/pythonAuditor.ts`](reference-verifier/pythonAuditor.ts)**, **[`reference-verifier/androidLogcatAuditor.ts`](reference-verifier/androidLogcatAuditor.ts)**: Polyglot static/contract auditors for CUDA/C++ kernels, Go, Rust, Python, Java/Kotlin, and Android Logcat crash traces.
-- **[`reference-verifier/rlvrVerifier.ts`](reference-verifier/rlvrVerifier.ts)**, **[`reference-verifier/logitSymbolMasker.ts`](reference-verifier/logitSymbolMasker.ts)**, **[`reference-verifier/ed25519Attestation.ts`](reference-verifier/ed25519Attestation.ts)**: RLVR post-training reward scorer + JSONL exporter, constrained decoding symbol-mask trie, and asymmetric Ed25519+SHA-256 Merkle provenance signing.
-- **[`mcp-server/server.mjs`](mcp-server/server.mjs)**, **[`mcp-server/rlvr-server.mjs`](mcp-server/rlvr-server.mjs)** & **[`mcp-server/cli.mjs`](mcp-server/cli.mjs)**: Model-agnostic 8-tool MCP stdio server + 2 resources, HTTP RLVR/logit-mask server, `tap-audit` CLI (`audit`, `slice`, `logcat`, `rlvr-score`, `keygen`, `attest`, `verify-receipt`), and [GitHub PR gate template](mcp-server/tap-pr-gate.yml).
+- **[`reference-verifier/cudaAuditor.ts`](reference-verifier/cudaAuditor.ts)**, **[`reference-verifier/polyglotAuditor.ts`](reference-verifier/polyglotAuditor.ts)**, **[`reference-verifier/pythonAuditor.ts`](reference-verifier/pythonAuditor.ts)**, **[`reference-verifier/androidLogcatAuditor.ts`](reference-verifier/androidLogcatAuditor.ts)**: Polyglot static/contract auditors for CUDA/C++ kernels (incl. thread-derived variable barrier checks), Go, Rust, Python, Java/Kotlin, and Android Logcat crash traces.
+- **[`reference-verifier/rlvrVerifier.ts`](reference-verifier/rlvrVerifier.ts)**, **[`reference-verifier/rtxHardware.ts`](reference-verifier/rtxHardware.ts)**, **[`reference-verifier/logitSymbolMasker.ts`](reference-verifier/logitSymbolMasker.ts)**, **[`reference-verifier/ed25519Attestation.ts`](reference-verifier/ed25519Attestation.ts)**: RLVR post-training reward scorer + `NeMo-RL` GRPO & `RTX-AI-Toolkit` LoRA JSONL exporter, RTX GPU/runtime auto-probe (`TensorRT-RTX`, `TensorRT-LLM`, `NIM`, `vLLM`, `Ollama`), constrained decoding symbol-mask trie, and asymmetric Ed25519+SHA-256 Merkle provenance signing.
+- **[`mcp-server/server.mjs`](mcp-server/server.mjs)**, **[`mcp-server/rlvr-server.mjs`](mcp-server/rlvr-server.mjs)** & **[`mcp-server/cli.mjs`](mcp-server/cli.mjs)**: Model-agnostic **10-tool** MCP stdio server + 2 resources (`tap_probe_rtx_hardware`, `tap_audit_cuda_kernel`, etc.), HTTP RLVR / NeMo-RL / RTX LoRA / logit-mask server, `tap-audit` CLI (`audit`, `slice`, `logcat`, `rlvr-score`, `rtx-probe`, `nemo-rl-export`, `keygen`, `attest`, `verify-receipt`), and [GitHub PR gate template](mcp-server/tap-pr-gate.yml).
 - **Full Workbench Capabilities (`pixel9dev/pixel9-ai`)**:
+  - NVIDIA RTX laptop & workstation auto-tiering (`NVFP4`/`FP8`/`INT4-AWQ`/`Q4_K_M`), battery/thermal-aware `PixelRouterClient`, `NVIDIA/cuVS` vector fusion in `RagService`, constrained `TelolexicTab` symbol filtering, and GPU-accelerated Aquarium CDP browser (`nodeCdpLauncher.ts`)
   - Live `WorkspaceExecutionContribution` bridging IDE `IFileService`/`ITerminalService`/`IConfigurationService` + layer-safe `NodeWorkspaceExecutionAdapter` with `realpathSync` symlink checks
-  - Headless Chromium/Edge CDP auto-launcher (`nodeCdpLauncher.ts`) & visual CSS/ARIA repair diff generator
   - Persistent disk-backed GraphRAG + Episodic Memory snapshots across restarts
   - Hierarchical Sub-Goal DAG Wave Scheduler, Adaptive Compute-Optimal Test-Time Scaling, **NIST FIPS 180-4 SHA-256** Merkle roots + **RFC 2104 HMAC-SHA256** + **Ed25519** receipts, and Zero-Trust `SecurityGuardrailEngine`
 
@@ -102,6 +103,7 @@ Static CPG verification does **not** claim "zero-hallucination AI" across arbitr
 | **[The Telolexic Manifesto 4.0](docs/Telolexic_Manifesto_4.0.md)** | [PDF](docs/Telolexic_Manifesto_4.0.pdf) / [Markdown](docs/Telolexic_Manifesto_4.0.md) | Core engineering principles for verifiable and reproducible autonomous software systems. |
 | **[System Design Architecture Diagram](docs/ARCHITECTURE_DIAGRAM.html)** | [HTML Interactive](docs/ARCHITECTURE_DIAGRAM.html) / [Image](docs/PIXEL_AI_SYSTEM_ARCHITECTURE.jpg) | Full architectural overview across UI, DAG Swarm Orchestration, TAP-4.0 Verification Core, and Security Guardrails. |
 | **[Engineering & Optimization Guide v4](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md)** | [Markdown](docs/RECOMMENDATIONS_AND_PERFORMANCE_V4.md) | Detailed breakdown of performance fixes, security guardrails, and benchmark results. |
+| **[NVIDIA RTX & NeMo-RL Integration Guide](docs/NVIDIA_RTX_INTEGRATION.md)** | [Markdown](docs/NVIDIA_RTX_INTEGRATION.md) | Hardware VRAM tiering, `TensorRT-RTX`/`NIM`/`Ollama` discovery, `NeMo-RL` & `RTX-AI-Toolkit` LoRA export, and CUDA MCP tools. |
 | **[Executive Pitch One-Pager](docs/PITCH_ONE_PAGER.md)** | [Markdown](docs/PITCH_ONE_PAGER.md) | Executive architectural & ROI briefing for engineering leaders. |
 
 ---

@@ -18,6 +18,7 @@
     "androidLogcatAuditor.ts",
     "rlvrVerifier.ts",
     "logitSymbolMasker.ts",
-    "ed25519Attestation.ts"
+    "ed25519Attestation.ts",
+    "rtxHardware.ts"
   ]
 }

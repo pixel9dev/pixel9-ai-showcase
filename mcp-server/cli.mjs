@@ -42,8 +42,9 @@ const coreOut = resolveCoreOutDir();
 const { TelolexicProjectAuditor } = require(path.join(coreOut, 'projectAuditor.js'));
 const { auditPolyglotFile, detectLanguage } = require(path.join(coreOut, 'polyglotAuditor.js'));
 const { analyzeAndroidLogcat } = require(path.join(coreOut, 'androidLogcatAuditor.js'));
-const { scoreCandidateRlvr } = require(path.join(coreOut, 'rlvrVerifier.js'));
+const { scoreCandidateRlvr, formatNemoRlvrTrajectoryJsonl, formatRtxLoraSftJsonl } = require(path.join(coreOut, 'rlvrVerifier.js'));
 const { generateEd25519KeyPair, signProvenanceReceipt, verifyProvenanceReceipt } = require(path.join(coreOut, 'ed25519Attestation.js'));
+const { probeNvidiaRtxEnvironment } = require(path.join(coreOut, 'rtxHardware.js'));
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'out', 'dist', '.pixel']);
 const SUPPORTED_EXT = new Set(['.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.py', '.cu', '.cuh', '.cpp', '.cc', '.h', '.hpp', '.go', '.rs', '.java', '.kt']);
@@ -108,7 +109,8 @@ function parseFlags(argv) {
 		pubPath: undefined,
 		outPath: undefined,
 		dirPath: undefined,
-		actor: 'ci'
+		actor: 'ci',
+		format: 'nemo-rl'
 	};
 
 	for (let i = 0; i < argv.length; i++) {
@@ -125,6 +127,7 @@ function parseFlags(argv) {
 		else if (arg === '--out' && argv[i + 1]) opts.outPath = argv[++i];
 		else if (arg === '--dir' && argv[i + 1]) opts.dirPath = argv[++i];
 		else if (arg === '--actor' && argv[i + 1]) opts.actor = argv[++i];
+		else if (arg === '--format' && argv[i + 1]) opts.format = argv[++i];
 		else positional.push(arg);
 	}
 	return { positional, entries, ...opts };
@@ -140,10 +143,12 @@ Usage:
   tap-audit keygen --out-prefix <prefix>
   tap-audit attest <dir> --key <priv.pem> [--actor <human|agent|ci>] [--out <receipt.json>]
   tap-audit verify-receipt <receipt.json> --pub <pub.pem> [--dir <dir>]
+  tap-audit rtx-probe [--json]
+  tap-audit nemo-rl-export <dir> [--format <nemo-rl|rtx-lora>] [--prompt <text>] [--test-exit <n>] [--out <file.jsonl>]
   tap-audit mcp`);
 }
 
-function main() {
+async function main() {
 	const args = process.argv.slice(2);
 	const cmd = args[0];
 
@@ -245,6 +250,38 @@ function main() {
 		process.exit(ok ? 0 : 1);
 	}
 
+	if (cmd === 'rtx-probe') {
+		const report = await probeNvidiaRtxEnvironment({ probeEndpoints: true });
+		console.log(flags.json
+			? JSON.stringify(report, null, 2)
+			: `Pixel9 RTX Hardware Probe: ${report.summaryBadge} | Tier=${report.tier} | Quant=${report.recommendedQuantization} | Backend=${report.recommendedBackend}`);
+		process.exit(0);
+	}
+
+	if (cmd === 'nemo-rl-export') {
+		const dir = flags.positional[0] || '.';
+		const files = readFileMap([dir]);
+		const request = {
+			prompt: flags.prompt,
+			files,
+			entryFile: flags.entries[0],
+			testExitCode: Number.isFinite(flags.testExit) ? flags.testExit : undefined
+		};
+		const score = scoreCandidateRlvr(request);
+		const jsonl = flags.format === 'rtx-lora'
+			? formatRtxLoraSftJsonl([{ request, score }], 0.85).jsonl
+			: formatNemoRlvrTrajectoryJsonl([{ request, score }]);
+		if (flags.outPath) {
+			fs.writeFileSync(flags.outPath, jsonl ? `${jsonl}\n` : '', 'utf8');
+		}
+		if (flags.json) {
+			console.log(JSON.stringify({ format: flags.format, passed: score.passed, reward: score.compositeReward, jsonl }, null, 2));
+		} else {
+			console.log(jsonl);
+		}
+		process.exit(0);
+	}
+
 	if (cmd === 'audit') {
 		const targets = flags.positional.length > 0 ? flags.positional : ['.'];
 		const allFiles = readFileMap(targets);
@@ -309,4 +346,7 @@ function main() {
 	process.exit(2);
 }
 
-main();
+main().catch(err => {
+	console.error(err instanceof Error ? err.message : String(err));
+	process.exit(1);
+});

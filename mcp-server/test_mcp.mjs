@@ -55,7 +55,7 @@ function runMcpSession(requests) {
 }
 
 async function main() {
-	console.log('1. Testing JSON-RPC 2.0 MCP Server (8 Tools + Resources) over stdio...');
+	console.log('1. Testing JSON-RPC 2.0 MCP Server (10 Tools + Resources) over stdio...');
 	const responses = await runMcpSession([
 		{ jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'test', version: '1.0' } } },
 		{ jsonrpc: '2.0', method: 'notifications/initialized' },
@@ -172,12 +172,33 @@ async function main() {
 					testExitCode: 0
 				}
 			}
+		},
+		{
+			jsonrpc: '2.0',
+			id: 14,
+			method: 'tools/call',
+			params: {
+				name: 'tap_audit_cuda_kernel',
+				arguments: {
+					filePath: 'softmax.cu',
+					code: '__global__ void softmax(float* out) { int i = threadIdx.x; if (i < 8) { __syncthreads(); } out[i] = 1.0f; }'
+				}
+			}
+		},
+		{
+			jsonrpc: '2.0',
+			id: 15,
+			method: 'tools/call',
+			params: {
+				name: 'tap_probe_rtx_hardware',
+				arguments: { probeEndpoints: false }
+			}
 		}
 	]);
 
-	assert.strictEqual(responses.length, 13);
+	assert.strictEqual(responses.length, 15);
 	assert.strictEqual(responses[0].result.serverInfo.name, 'pixel9-tap-mcp');
-	assert.strictEqual(responses[1].result.tools.length, 8);
+	assert.strictEqual(responses[1].result.tools.length, 10);
 	assert.strictEqual(responses[2].result.resources.length, 2);
 	assert.strictEqual(JSON.parse(responses[3].result.contents[0].text).protocol, 'TAP-4.0');
 
@@ -214,7 +235,15 @@ async function main() {
 	const r13 = JSON.parse(responses[12].result.content[0].text);
 	assert.strictEqual(r13.passed, true);
 	assert.strictEqual(r13.compositeReward, 1);
-	console.log('   MCP Server JSON-RPC checks passed (13/13 messages across all 8 tools + 2 resources).');
+
+	const r14 = JSON.parse(responses[13].result.content[0].text);
+	assert.strictEqual(r14.verdict, 'PhysicsViolation');
+	assert.strictEqual(Array.isArray(r14.nvidiaRecommendedTools), true);
+
+	const r15 = JSON.parse(responses[14].result.content[0].text);
+	assert.strictEqual(typeof r15.detected, 'boolean');
+	assert.strictEqual(typeof r15.tier, 'string');
+	console.log('   MCP Server JSON-RPC checks passed (15/15 messages across all 10 tools + 2 resources).');
 
 	console.log('2. Testing RLVR & Logit-Mask HTTP Server endpoints...');
 	const server = createRlvrHttpServer();
@@ -230,6 +259,7 @@ async function main() {
 			headers: { 'Content-Type': 'application/json' },
 			body: JSON.stringify({
 				jsonl: true,
+				format: 'nemo-rl',
 				candidates: [
 					{ id: 'c-good', prompt: 'Add', files: { 'a.ts': 'export function add(a: number, b: number) { return a + b; }' }, entryFile: 'a.ts', testExitCode: 0 },
 					{ id: 'c-bad', prompt: 'Add', files: { 'a.ts': 'export function add(a: number, b: number) { return ghost(a, b); }' }, entryFile: 'a.ts', testExitCode: 1 }
@@ -239,6 +269,22 @@ async function main() {
 		assert.strictEqual(batch.count, 2);
 		assert.strictEqual(batch.scores[0].compositeReward > batch.scores[1].compositeReward, true);
 		assert.strictEqual(batch.jsonl.split('\n').length, 2);
+		assert.strictEqual(batch.nemoRlJsonl.includes('nemo-rl-grpo-v1'), true);
+
+		const loraDataset = await fetch(`${baseUrl}/export-lora-dataset`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				minReward: 0.8,
+				candidates: [
+					{ id: 'c-good', prompt: 'Add', files: { 'a.ts': 'export function add(a: number, b: number) { return a + b; }' }, entryFile: 'a.ts', testExitCode: 0 },
+					{ id: 'c-bad', prompt: 'Add', files: { 'a.ts': 'export function add(a: number, b: number) { return ghost(a, b); }' }, entryFile: 'a.ts', testExitCode: 1 }
+				]
+			})
+		}).then(r => r.json());
+		assert.strictEqual(loraDataset.includedCount, 1);
+		assert.strictEqual(loraDataset.skippedCount, 1);
+		assert.strictEqual(loraDataset.jsonl.includes('nvidia-rtx-ai-toolkit-lora'), true);
 
 		const mask = await fetch(`${baseUrl}/logit-mask`, {
 			method: 'POST',
@@ -339,7 +385,26 @@ async function main() {
 			failedAsExpected = err.status === 1;
 		}
 		assert.strictEqual(failedAsExpected, true);
-		console.log('   Polyglot CLI + Ed25519 provenance + tamper rejection verified.');
+
+		const rtxProbeOut = JSON.parse(execFileSync(process.execPath, [
+			path.join(ROOT_DIR, 'mcp-server/cli.mjs'),
+			'rtx-probe',
+			'--json'
+		], { encoding: 'utf8' }));
+		assert.strictEqual(typeof rtxProbeOut.detected, 'boolean');
+
+		const nemoOut = JSON.parse(execFileSync(process.execPath, [
+			path.join(ROOT_DIR, 'mcp-server/cli.mjs'),
+			'nemo-rl-export',
+			path.join(tmpDir, 'src'),
+			'--format',
+			'nemo-rl',
+			'--json'
+		], { encoding: 'utf8' }));
+		assert.strictEqual(nemoOut.format, 'nemo-rl');
+		assert.strictEqual(nemoOut.jsonl.includes('nemo-rl-grpo-v1'), true);
+
+		console.log('   Polyglot CLI + Ed25519 provenance + NVIDIA RTX/NeMo-RL export verified.');
 	} finally {
 		fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 	}
